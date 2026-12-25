@@ -23,6 +23,13 @@ Problemas e melhorias encontrados. Nada muda sem confirmação.
 
 ![Sugestões](../telas/03-sugestoes.png)
 
+## Diagnóstico
+
+Erros de hardware encontrados nos registros. Abra uma linha para ver a explicação, a linha
+registrada e as ações possíveis. Toda correção pede confirmação.
+
+![Diagnóstico](../telas/16-diagnostico.png)
+
 ## Firmware dos aparelhos
 
 Versões publicadas pelos fabricantes no LVFS, pelo `fwupd`. **Gravar firmware não pode ser

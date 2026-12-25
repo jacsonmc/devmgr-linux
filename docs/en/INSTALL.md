@@ -16,7 +16,7 @@ folder and, inside it:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./devmgr-helper_0.4.0_all.deb ./devmgr_0.4.0_all.deb
+sudo apt install ./devmgr-helper_0.5.0_all.deb ./devmgr_0.5.0_all.deb
 ```
 
 The packages are not signed. The sum checks the integrity of the download, not its author.
@@ -32,7 +32,7 @@ The packages are not signed. The sum checks the integrity of the download, not i
 git clone https://github.com/jacsonmc/devmgr-linux.git
 cd devmgr-linux
 sh packaging/build-deb.sh
-sudo apt install ./build/devmgr-helper_0.4.0_all.deb ./build/devmgr_0.4.0_all.deb
+sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
 ```
 
 ## Optional

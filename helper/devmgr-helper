@@ -35,10 +35,11 @@ METHODS = {
     "RebuildDkms": ("install-dkms", ops.rebuild_dkms, "ss"),
     "SetupMok": ("mok", ops.setup_mok, "s"),
     "Undo": ("undo", ops.undo, "s"),
+    "ResetDevice": ("reset-device", ops.reset_device, "s"),
     "UpdateApp": ("self-update", ops.self_update, "s"),
 }
 # Só leitura: não pedem senha nem alteram nada.
-READ_ONLY = {"FirmwareErrors": ops.firmware_errors}
+READ_ONLY = {"FirmwareErrors": ops.firmware_errors, "KernelEvents": ops.kernel_events}
 
 
 def split_signature(sig):

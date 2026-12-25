@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass, field
 
-from devmgr_core import vendor as vd
+from devmgr_core import distro, vendor as vd
 from devmgr_core.catalog import NVIDIA_KERNELS
 from devmgr_core.validate import BACKPORTS, COMPONENTS, parse_apt_changes
 
@@ -70,6 +70,7 @@ class AptInfo:
 
     def __init__(self, wanted: list[str], modaliases: list[str]):
         self.packages: dict[str, PkgInfo] = {}
+        self.debian = distro.detect().is_debian
         self.modalias: dict[str, list[str]] = {}    # pacote -> modaliases que atende
         self.backports = False
         self.mesa: list[str] = []        # binários do Mesa instalados
@@ -95,6 +96,9 @@ class AptInfo:
                 self.backports = True
             elif pkgfile.origin == "Debian" and pkgfile.component:
                 self.components.add(pkgfile.component)
+        if not self.debian:
+            # Nas derivadas os repositórios são os dela: nada a ativar por aqui.
+            self.components = set(COMPONENTS)
         records = apt_pkg.PackageRecords(cache._cache)
         extra = {f.id for f in cache._cache.file_list
                  if f.site and not f.origin.startswith("Debian") and not f.not_source}
@@ -139,11 +143,12 @@ class AptInfo:
     def sources(self) -> list[Source]:
         out = [Source(c, "component", c in self.components,
                       bool(glob.glob(f"/etc/apt/sources.list.d/devmgr-{c}.sources")),
-                      COMPONENT_TEXT[c]) for c in COMPONENTS]
-        out.append(Source(BACKPORTS, "component", self.backports,
+                      COMPONENT_TEXT[c]) for c in COMPONENTS] if self.debian else []
+        if self.debian:
+            out.append(Source(BACKPORTS, "component", self.backports,
                           bool(glob.glob("/etc/apt/sources.list.d/devmgr-backports.sources")),
-                          "Versões mais novas de drivers, Mesa, firmware e kernel"))
-        for key, active in self.vendors.items():
+                              "Versões mais novas de drivers, Mesa, firmware e kernel"))
+        for key, active in (self.vendors.items() if self.debian else ()):
             vendor = vd.VENDORS[key]
             out.append(Source(key, "vendor", active is not None, True,
                               f"Repositório oficial da {vendor.title}"

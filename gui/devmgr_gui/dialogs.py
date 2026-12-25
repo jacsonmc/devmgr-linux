@@ -2,13 +2,17 @@
 """Diálogos: progresso, detalhes, importação de código, repositório e MOK."""
 from __future__ import annotations
 
+import os
 import re
+import shutil
 
-from gi.repository import Adw, Gio, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk, Pango
 
 from devmgr_core import licenses, validate as v
 
-from . import gitimport
+from . import gitimport, importdocs
+from . import options as opt
+from .aptinfo import AptInfo
 from .hardware import module_params
 from .i18n import tr
 
@@ -57,7 +61,7 @@ class JobDialog(Adw.Dialog):
         self.win, self.reboot, self.then = win, reboot, then
         box = column()
         self.status = label("Aguardando autorização…", wrap=True)
-        self.spinner = Adw.Spinner()
+        self.spinner = Gtk.Spinner(spinning=True)
         top = Gtk.Box(spacing=10)
         top.append(self.spinner)
         top.append(self.status)
@@ -222,6 +226,7 @@ class ImportDialog(Adw.Dialog):
         self.refs: list[tuple[str, str]] = []
         self.review = None
         self.built = False
+        self.lines: list[str] = []
         self.box = column()
         g = Adw.PreferencesGroup(description=tr(
             "Aceita GitHub, GitLab e Codeberg. O código vira parte "
@@ -235,6 +240,7 @@ class ImportDialog(Adw.Dialog):
         g.add(self.ref)
         self.box.append(g)
         self.status = label("", wrap=True, visible=False)
+        self.help = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=False)
         self.info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
         self.log = LogView(260)
         self.log.set_visible(False)
@@ -242,7 +248,7 @@ class ImportDialog(Adw.Dialog):
         self.next.add_css_class("suggested-action")
         self.next.connect("clicked", lambda *_: self.step())
         self.step = self.on_refs
-        for w in (self.status, self.info, self.log, self.next):
+        for w in (self.status, self.help, self.info, self.log, self.next):
             self.box.append(w)
         self.ref.connect("notify::selected", lambda *_: self.on_ref_changed())
         shell(self, Gtk.ScrolledWindow(child=self.box, hscrollbar_policy=Gtk.PolicyType.NEVER))
@@ -273,7 +279,128 @@ class ImportDialog(Adw.Dialog):
         self.win.in_thread(fn, finished)
 
     def log_line(self, line: str) -> None:
+        self.lines.append(line)
         GLib.idle_add(self.log.add, line)
+
+    def clear_help(self) -> None:
+        while child := self.help.get_first_child():
+            self.help.remove(child)
+        self.help.set_visible(False)
+
+    def install_packages(self, names: list[str]) -> None:
+        """Mesmo fluxo das outras instalações: mostra a lista do APT, confirma e registra
+        no histórico, de onde dá para desfazer."""
+        self.win.install_version(opt.Option("deps", ", ".join(names), "", "component"),
+                                 opt.Version("", packages=names))
+
+    def package_button(self, names: list[str]) -> Gtk.Button:
+        btn = Gtk.Button(label=tr("Instalar dependências"), halign=Gtk.Align.START,
+                         sensitive=self.win.state.helper)
+        btn.connect("clicked", lambda *_: self.install_packages(names))
+        return btn
+
+    def analyze(self, path: str) -> tuple:
+        """Documentação e dependências, com o que falta no APT (roda fora da janela)."""
+        kernel = os.uname().release
+        a = importdocs.analyze(path, kernel)
+        needed = []
+        if not os.path.isdir(f"/lib/modules/{kernel}/build"):
+            needed.append(f"linux-headers-{kernel}")
+        needed += [x for x, tool in (("build-essential", "gcc"), ("bubblewrap", "bwrap"))
+                   if not shutil.which(tool)]
+        wanted = list(dict.fromkeys(needed + a.packages))
+        known = AptInfo(wanted, []).packages
+        missing = [x for x in wanted if x in known and not known[x].installed]
+        unknown = [x for x in wanted if x not in known]
+        return a, missing, unknown
+
+    def show_analysis(self, a, missing: list[str], unknown: list[str]) -> None:
+        g = Adw.PreferencesGroup(title=tr("Documentação e dependências"), margin_top=12)
+
+        def add(title: str, value: str) -> None:
+            row = Adw.ActionRow(title=tr(title), subtitle=GLib.markup_escape_text(tr(value)),
+                                subtitle_selectable=True)
+            row.add_css_class("property")
+            g.add(row)
+        add("Documentos lidos", ", ".join(a.documents) or "nenhum")
+        if missing:
+            add("Pacotes que faltam", ", ".join(missing))
+        elif a.packages:
+            add("Pacotes citados", "todos já instalados")
+        if unknown:
+            add("Não encontrados nos repositórios", ", ".join(unknown))
+        if a.depends:
+            add("Outros módulos necessários", ", ".join(a.depends))
+        if a.scripts:
+            add("Instaladores próprios (não são executados)", ", ".join(a.scripts))
+        if a.subfolders:
+            add("Há módulos em subpastas", ", ".join(a.subfolders))
+        if a.instructions:
+            row = Adw.ExpanderRow(title=tr("Instruções de instalação do autor"),
+                                  subtitle=tr("Só para leitura: confira antes de seguir"))
+            row.add_row(Gtk.ListBoxRow(activatable=False, selectable=False, child=label(
+                a.instructions, "small", wrap=True, selectable=True, margin_top=8,
+                margin_bottom=8, margin_start=12, margin_end=12,
+                wrap_mode=Pango.WrapMode.WORD_CHAR)))
+            g.add(row)
+        self.info.append(g)
+        if missing:
+            self.info.append(self.package_button(missing))
+
+    def explain_failure(self) -> None:
+        """Depois de uma compilação que falhou: causa provável e o que tentar."""
+        self.clear_help()
+        problems = importdocs.diagnose_build("\n".join(self.lines))
+        for p in problems:
+            self.help.append(label(p.text, wrap=True))
+            if p.packages:
+                self.help.append(self.package_button(p.packages))
+        if any(p.other_version for p in problems) and len(self.refs) > 1:
+            btn = Gtk.Button(label=tr("Procurar versão que compile"), halign=Gtk.Align.START)
+            btn.connect("clicked", lambda *_: self.find_version())
+            self.help.append(btn)
+        self.help.set_visible(True)
+
+    def find_version(self) -> None:
+        """Compila de teste outros ramos e tags até um funcionar."""
+        url = v.normalize_git_url(self.url.get_text())
+        current = self.ref.get_selected()
+        others = [(i, c) for i, (_n, c) in enumerate(self.refs)
+                  if i != current and c != self.refs[current][1]][:5]
+        devices = self.win.state.devices
+        self.clear_help()
+        self.log.set_visible(True)
+
+        def work():
+            for i, commit in others:
+                self.log_line(f"=== {self.refs[i][0]} ===")
+                try:
+                    r = gitimport.review(url, commit, gitimport.fetch(url, commit))
+                    if not r.error:
+                        return i, r, gitimport.trial_build(r.path, devices, self.log_line)
+                except RuntimeError as e:
+                    self.log_line(str(e))
+            raise RuntimeError("Nenhuma das outras versões testadas compilou neste kernel.")
+
+        def done(found):
+            index, review, result = found
+            self.ref.set_selected(index)     # volta os passos ao começo
+            self.show_review(review)
+            self.info.set_visible(False)
+            self.log.set_visible(True)
+            self.built_ok(result)
+        self.go("Procurando uma versão que compile…", work, done)
+
+    def built_ok(self, result) -> None:
+        names = f"{', '.join(result.modules)} ({licenses.label(result.license)})"
+        if result.devices:
+            found = ", ".join(dict.fromkeys(d.name for d in result.devices))
+            self.say(f"Compilou: {names}. Atende: {found}.", "good-text")
+        else:
+            self.say(f"Compilou: {names}. Nenhum dispositivo deste computador usa este "
+                     "driver, então a instalação não teria efeito agora.", "warn-text")
+        self.set_step("Instalar", self.on_install)
+        self.next.set_sensitive(self.win.state.helper)
 
     def on_refs(self) -> None:
         try:
@@ -299,6 +426,7 @@ class ImportDialog(Adw.Dialog):
         if self.refs:
             self.info.set_visible(False)
             self.log.set_visible(False)
+            self.clear_help()
             self.built = False
             self.set_step("Baixar e revisar", self.on_fetch)
 
@@ -311,7 +439,16 @@ class ImportDialog(Adw.Dialog):
         url = v.normalize_git_url(self.url.get_text())
         commit = self.refs[self.ref.get_selected()][1]
         self.go("Baixando o código…",
-                lambda: gitimport.review(url, commit, gitimport.fetch(url, commit)), self.show_review)
+                lambda: self.review_and_analyze(url, commit), self.show_fetched)
+
+    def review_and_analyze(self, url: str, commit: str) -> tuple:
+        r = gitimport.review(url, commit, gitimport.fetch(url, commit))
+        return r, self.analyze(r.path)
+
+    def show_fetched(self, found) -> None:
+        r, analysis = found
+        self.show_review(r)
+        self.show_analysis(*analysis)
 
     def show_review(self, r) -> None:
         self.review = r
@@ -349,19 +486,24 @@ class ImportDialog(Adw.Dialog):
     def on_build(self) -> None:
         self.info.set_visible(False)     # dá espaço ao registro da compilação
         self.log.set_visible(True)
+        self.clear_help()
+        self.lines = []
+        path, devices = self.review.path, self.win.state.devices
 
-        def done(result):
-            names = f"{', '.join(result.modules)} ({licenses.label(result.license)})"
-            if result.devices:
-                found = ", ".join(dict.fromkeys(d.name for d in result.devices))
-                self.say(f"Compilou: {names}. Atende: {found}.", "good-text")
+        def work():
+            try:
+                return gitimport.trial_build(path, devices, self.log_line), ""
+            except RuntimeError as e:
+                return None, str(e)
+
+        def done(found):
+            result, error = found
+            if result:
+                self.built_ok(result)
             else:
-                self.say(f"Compilou: {names}. Nenhum dispositivo deste computador usa este "
-                         "driver, então a instalação não teria efeito agora.", "warn-text")
-            self.set_step("Instalar", self.on_install)
-            self.next.set_sensitive(self.win.state.helper)
-        self.go("Compilando…", lambda: gitimport.trial_build(
-            self.review.path, self.win.state.devices, self.log_line), done)
+                self.say(error, "warn-text")
+                self.explain_failure()
+        self.go("Compilando…", work, done)
 
     def on_install(self) -> None:
         r = self.review

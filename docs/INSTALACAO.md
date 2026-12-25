@@ -16,7 +16,7 @@ vazia e, dentro dela:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./devmgr-helper_0.4.0_all.deb ./devmgr_0.4.0_all.deb
+sudo apt install ./devmgr-helper_0.5.0_all.deb ./devmgr_0.5.0_all.deb
 ```
 
 Os pacotes não são assinados. A soma confere a integridade do download, não a autoria.
@@ -32,7 +32,7 @@ Os pacotes não são assinados. A soma confere a integridade do download, não a
 git clone https://github.com/jacsonmc/devmgr-linux.git
 cd devmgr-linux
 sh packaging/build-deb.sh
-sudo apt install ./build/devmgr-helper_0.4.0_all.deb ./build/devmgr_0.4.0_all.deb
+sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
 ```
 
 ## Opcionais

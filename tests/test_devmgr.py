@@ -366,7 +366,7 @@ def root(tmp_path, monkeypatch):
     (tmp_path / "proc/self/mountinfo").write_text("")
     (tmp_path / "proc/swaps").write_text("Filename\n")
     (tmp_path / "etc").mkdir()
-    (tmp_path / "etc/os-release").write_text("VERSION_CODENAME=trixie\n")
+    (tmp_path / "etc/os-release").write_text("ID=debian\nVERSION_CODENAME=trixie\n")
     return tmp_path
 
 

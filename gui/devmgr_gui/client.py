@@ -45,15 +45,32 @@ class HelperClient:
 
     def firmware_errors(self) -> list[dict]:
         """Firmware que o kernel não achou; o helper lê o registro, sem senha."""
+        return [{"device": bus_address(x["device"]), "file": x["file"]}
+                for x in self._read_only("FirmwareErrors")]
+
+    def kernel_events(self) -> list[dict]:
+        """Erros de hardware nos registros do sistema (também sem senha)."""
+        out = []
+        for x in self._read_only("KernelEvents"):
+            name = x.get("device", "")
+            if re.fullmatch(r"nvme\d+n\d+|sd[a-z]|mmcblk\d+", name):
+                name = f"/dev/{name}"
+            elif re.fullmatch(r"nvme\d+", name):
+                name = f"/dev/{name}n1"
+            elif name:
+                name = bus_address(name)
+            out.append({**x, "device": name})
+        return out
+
+    def _read_only(self, method: str) -> list[dict]:
         if not self.available():
             return []
         try:
-            res = self.bus.call_sync(BUS_NAME, OBJ_PATH, BUS_NAME, "FirmwareErrors", None,
-                                     GLib.VariantType("(s)"), Gio.DBusCallFlags.NONE, 30000, None)
-            items = json.loads(res.unpack()[0])
+            res = self.bus.call_sync(BUS_NAME, OBJ_PATH, BUS_NAME, method, None,
+                                     GLib.VariantType("(s)"), Gio.DBusCallFlags.NONE, 90000, None)
+            return json.loads(res.unpack()[0])
         except (GLib.Error, ValueError):
             return []
-        return [{"device": bus_address(x["device"]), "file": x["file"]} for x in items]
 
     def call(self, method: str, signature: str, args: tuple, on_progress, on_done) -> None:
         """Chama sem travar a janela. on_done(resultado, erro)."""

@@ -139,6 +139,8 @@ def _amd_build(release: str) -> str:
 
 
 def _vendor_versions(pkg: catalog.Package, apt: AptInfo) -> list[Version]:
+    if not getattr(apt, "debian", True):     # fabricantes: repositórios só conferidos no Debian
+        return []
     if pkg.vendor == "amd":
         info = apt.packages.get(pkg.name)
         installed = bool(info and info.installed)

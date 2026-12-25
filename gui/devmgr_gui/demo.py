@@ -114,6 +114,18 @@ class DemoBackend:
             fwupd.Firmware("b", "Samsung SSD 980 PRO", "Samsung", "5B2QGXA7", True, True)]
         facts = advice.Facts("6.12.48+deb13-amd64", [
             {"device": "0000:03:00.0", "file": "rtw89/rtw8852b_fw-1.bin"}])
+        now = int(time.time())
+        facts.events = [
+            {"rule": "net_timeout", "device": "0000:00:1f.6", "driver": "e1000e", "count": 3,
+             "last": now - 600, "previous": False,
+             "sample": "e1000e 0000:00:1f.6 eno1: Detected Hardware Unit Hang"},
+            {"rule": "usb_reset", "device": "1-8", "driver": "", "count": 7,
+             "last": now - 3600, "previous": False,
+             "sample": "usb 1-8: reset low-speed USB device number 4 using xhci_hcd"},
+            {"rule": "acpi", "device": "", "driver": "", "count": 14,
+             "last": now - 90000, "previous": True,
+             "sample": "ACPI Error: Aborting method due to previous error"}]
+        s.diagnostics = advice.diagnostics(s, facts)
         s.suggestions = advice.advise(s, _Apt, facts)
         s.sources.append(Source("exemplo", "repo", True, True, "https://drivers.example.org/debian"))
         return s

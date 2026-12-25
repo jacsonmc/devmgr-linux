@@ -81,7 +81,7 @@ Package: devmgr
 Version: $VER
 Architecture: all
 Maintainer: devmgr <devmgr@example.org>
-Depends: python3, python3-gi, python3-apt, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.6), adwaita-icon-theme, librsvg2-common, pciutils, usbutils, kmod, git, devmgr-helper (= $VER)
+Depends: python3, python3-gi, python3-apt, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.5), adwaita-icon-theme, librsvg2-common, pciutils, usbutils, kmod, git, devmgr-helper (= $VER)
 Recommends: bubblewrap
 Section: admin
 Priority: optional

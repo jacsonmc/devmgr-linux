@@ -16,7 +16,7 @@ import time
 import uuid
 from typing import Callable
 
-from . import __version__, update
+from . import __version__, diagnose, distro, update
 from . import validate as v
 from . import vendor as vd
 
@@ -335,6 +335,35 @@ def _switch(bus: str, address: str, driver: str, log: Log) -> None:
     back = current_driver(bus, address)
     raise RuntimeError(f"{driver} não aceitou o dispositivo{error}. "
                        f"Driver em uso agora: {back or 'nenhum'}.")
+
+
+def reset_device(address: str, log: Log) -> str:
+    """Desliga e religa o driver atual: recupera um aparelho travado sem reiniciar."""
+    bus = "pci" if v.ok(v.RE_PCI, address) else "usb"
+    if bus == "usb":
+        v.need(v.RE_USB_IF, address, "Endereço")
+    driver = current_driver(bus, address)
+    if not driver:
+        raise ValueError("O dispositivo está sem driver.")
+    if (read(f"/sys/bus/{bus}/devices/{address}/class") or "").startswith("0x03"):
+        raise ValueError("O driver de vídeo não pode ser reiniciado com o sistema em uso.")
+    if device_in_use_by_disk(bus, address):
+        raise ValueError("Há um disco em uso neste dispositivo. Reiniciá-lo derrubaria o sistema.")
+    log(f"Desligando {driver} de {address}")
+    sysfs_write(f"/sys/bus/{bus}/devices/{address}/driver/unbind", address)
+    time.sleep(1)
+    log(f"Ligando {driver} em {address}")
+    try:
+        sysfs_write(f"/sys/bus/{bus}/drivers/{driver}/bind", address)
+    except OSError:
+        if bus == "pci":
+            sysfs_write("/sys/bus/pci/drivers_probe", address)
+    for _ in range(50):
+        if current_driver(bus, address) == driver:
+            record("reset", f"driver {driver} reiniciado em {address}", [], None)
+            return f"Driver {driver} reiniciado."
+        time.sleep(0.1)
+    raise RuntimeError(f"O driver {driver} não voltou. Reinicie o computador.")
 
 
 def bind_driver(address: str, module: str, log: Log) -> str:
@@ -750,6 +779,11 @@ def remove_packages(names: list[str], expected: list[str], log: Log) -> str:
 
 # ------------------------------------------------------------- repositórios
 
+def _require_debian() -> None:
+    if not distro.detect(ROOT).is_debian:
+        raise RuntimeError("Componentes e repositórios de fabricantes só são alterados no Debian.")
+
+
 def _codename() -> str:
     m = re.search(r"^VERSION_CODENAME=(\w+)$", read("/etc/os-release") or "", re.M)
     if not m:
@@ -794,6 +828,7 @@ def set_component(component: str, enabled: bool, log: Log) -> str:
     """Liga ou desliga um componente do Debian, ou o backports."""
     if component not in (*v.COMPONENTS, v.BACKPORTS):
         raise ValueError("Componente desconhecido.")
+    _require_debian()
     path, back = _component_path(component), _component_path(v.BACKPORTS)
     before = read(path)
     if enabled and before is not None:
@@ -839,6 +874,7 @@ def set_vendor(name: str, version: str, enabled: bool, log: Log) -> str:
         raise ValueError("Fabricante desconhecido.")
     if enabled and (version not in vendor.versions if vendor.versions else version):
         raise ValueError("Versão desconhecida.")
+    _require_debian()
     if enabled and _codename() != "trixie":
         raise RuntimeError("Este repositório só foi conferido no Debian 13.")
     source, keyring, pref = vd.files(vendor)
@@ -1080,6 +1116,25 @@ def firmware_errors(_log: Log) -> str:
         text = subprocess.run(["dmesg", "--notime"], capture_output=True, text=True,
                               errors="replace", timeout=20).stdout
     return json.dumps(v.parse_firmware_errors(text))
+
+
+def _journal(*args: str) -> str:
+    try:
+        return subprocess.run(["journalctl", "-o", "json", "--no-pager", "-q", *args],
+                              capture_output=True, text=True, errors="replace", timeout=25).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def kernel_events(_log: Log) -> str:
+    """Só leitura: erros de hardware desta inicialização e da anterior, em JSON."""
+    entries = []
+    identifiers = [x for name in diagnose.SERVICES for x in ("-t", name)]
+    for boot, previous in (("0", False), ("-1", True)):
+        entries += diagnose.parse_journal(_journal("-k", "-b", boot, "-n", "20000"), previous)
+        entries += diagnose.parse_journal(
+            _journal("-b", boot, "-p", "warning", "-n", "3000", *identifiers), previous)
+    return json.dumps(diagnose.analyze(entries))
 
 
 # ---------------------------------------------------------------------- MOK

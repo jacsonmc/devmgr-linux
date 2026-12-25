@@ -9,7 +9,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 
 ![Janela principal (modo de demonstração)](telas/01-dispositivos.png)
 
-> **Estado:** versão 0.4.0, inicial. Os testes de desenvolvimento foram feitos em máquina
+> **Estado:** versão 0.5.0, inicial. Os testes de desenvolvimento foram feitos em máquina
 > virtual e contêineres. O programa altera drivers como root: tenha backup e use por sua
 > conta e risco.
 
@@ -27,7 +27,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 ## Instalar
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.4.0_all.deb ./build/devmgr_0.4.0_all.deb
+sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
 ```
 
 Abra **Gerenciador de Dispositivos** no menu, ou rode `devmgr`. Para conhecer a janela
@@ -36,6 +36,38 @@ com um hardware fictício, sem alterar nada, rode `devmgr --demo`.
 Para compilar drivers, instale também `build-essential`, `linux-headers-amd64` e
 `bubblewrap`. Para remover tudo: desfaça as alterações pelo histórico e rode
 `sudo apt purge devmgr devmgr-helper`.
+
+## Diagnóstico e reparo
+
+A página **Diagnóstico** lê os registros do kernel e dos serviços de hardware desta
+inicialização e da anterior e agrupa por dispositivo os erros reconhecidos: travamento de vídeo,
+falha de firmware, rede e Bluetooth sem resposta, áudio, suspensão, leitura e gravação de disco,
+USB, falhas do kernel, superaquecimento, erros de hardware e de PCIe/ACPI. Conforme o caso,
+oferece reiniciar o driver, aplicar um parâmetro conhecido, ativar o backports, trocar de driver
+ou instalar uma ferramenta. As regras são fixas; defeito físico não se conserta por software.
+
+O serviço root lê os registros sem pedir senha: só saem as linhas que casam com uma regra, sem
+endereços de rede, números de série nem caminhos pessoais.
+
+## Importação do GitHub
+
+Além da compilação de teste, o aplicativo lê a documentação do repositório (pacotes citados em
+`apt install`, instruções de instalação, `BUILD_DEPENDS`), oferece instalar o que falta, explica
+falhas de compilação e pode testar outros ramos e tags até um compilar. Scripts do repositório
+nunca são executados para você. Uma instalação que falha não deixa restos, e uma que dá certo
+pode ser desfeita pelo histórico.
+
+## Debian e derivados
+
+A distribuição é detectada por `/etc/os-release`. Nas derivadas (Ubuntu, Mint e outras) o
+aplicativo não altera componentes do sistema nem repositórios de fabricantes. Só o Debian 13 foi
+testado em máquina virtual; o tratamento de derivadas foi testado com um `os-release` simulado.
+Exige libadwaita 1.5 ou mais nova.
+
+## Relatórios
+
+**Exportar relatório** salva sistema, dispositivos, drivers, licenças, erros dos registros,
+sugestões, DKMS, repositórios e histórico em HTML, Markdown, texto ou JSON.
 
 ## Idiomas
 

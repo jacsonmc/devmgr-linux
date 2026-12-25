@@ -62,8 +62,8 @@ sequenceDiagram
     H-->>G: result
 ```
 
-Reading the kernel log for missing firmware (`FirmwareErrors`) is the only helper operation
-that asks for no password.
+Reading the logs (`FirmwareErrors` and `KernelEvents`) are the only helper operations that
+ask for no password.
 
 ## Driver change
 
@@ -118,6 +118,16 @@ flowchart TD
     E -- no --> Y["Refused"]
     E -- yes --> F["apt-get install --no-remove"]
     F --> G["Helper exits; the window offers to restart"]
+```
+
+## Diagnostics
+
+```mermaid
+flowchart TD
+    A["journalctl: kernel and hardware services<br/>current and previous boot"] --> B["diagnose.py: fixed rules,<br/>personal data removed"]
+    B --> C["Window links each error to a device"]
+    C --> D["Offers driver restart, module parameter,<br/>backports or another driver"]
+    D --> E["Confirmation and Polkit"]
 ```
 
 ## Languages

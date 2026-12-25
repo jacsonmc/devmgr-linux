@@ -9,7 +9,7 @@ enrollment and firmware flashing).
 
 ![Main window (demo mode)](telas/en/01-devices.png)
 
-> **Status:** version 0.4.0, early. Development testing was done in virtual machines and
+> **Status:** version 0.5.0, early. Development testing was done in virtual machines and
 > containers. The program changes drivers as root: keep a backup and use it at your own risk.
 
 ## Documentation
@@ -25,7 +25,7 @@ enrollment and firmware flashing).
 ## Install
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.4.0_all.deb ./build/devmgr_0.4.0_all.deb
+sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
 ```
 
 Open **Device Manager** from the menu, or run `devmgr`. To explore the window with fictitious
@@ -34,6 +34,38 @@ hardware, changing nothing, run `devmgr --demo`.
 To build drivers, also install `build-essential`, `linux-headers-amd64` and `bubblewrap`.
 To remove everything: undo your changes from the history, then run
 `sudo apt purge devmgr devmgr-helper`.
+
+## Diagnostics and repair
+
+The **Diagnostics** page reads the kernel and hardware service logs of the current and previous
+boot and groups recognized errors by device: GPU hangs, firmware crashes, network and Bluetooth
+timeouts, audio codec failures, suspend failures, disk I/O errors, USB failures, kernel
+crashes, overheating, machine checks and PCIe/ACPI errors. Depending on the case it offers to
+restart the driver, apply a known module parameter, enable backports, switch drivers or install
+a tool. Rules are fixed; physical faults cannot be repaired by software.
+
+Logs are read by the root service without a password: only lines matching a rule are returned,
+with network addresses, serial numbers and home paths removed.
+
+## Importing from GitHub
+
+Besides the test build, the application reads the repository's documentation (packages named in
+`apt install` commands, installation notes, `BUILD_DEPENDS`), offers to install what is missing,
+explains build failures and can try other branches and tags until one builds. Scripts from the
+repository are never run for you. A failed installation leaves nothing behind, and a
+successful one can be undone from the history.
+
+## Debian and derivatives
+
+The distribution is detected from `/etc/os-release`. On derivatives (Ubuntu, Mint and others)
+the application does not change system components or vendor repositories. Only Debian 13 was
+tested on a virtual machine; derivative handling was tested with a simulated `os-release`.
+libadwaita 1.5 or newer is required.
+
+## Reports
+
+**Export report** saves the system, devices, drivers, licenses, log errors, suggestions, DKMS,
+repositories and history as HTML, Markdown, text or JSON.
 
 ## Languages
 

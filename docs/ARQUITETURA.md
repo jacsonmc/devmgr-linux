@@ -62,8 +62,8 @@ sequenceDiagram
     H-->>G: resultado
 ```
 
-A leitura do registro do kernel em busca de firmware ausente (`FirmwareErrors`) é a única
-operação do helper que não pede senha.
+As leituras dos registros (`FirmwareErrors` e `KernelEvents`) são as únicas operações do
+helper que não pedem senha.
 
 ## Troca de driver
 
@@ -118,6 +118,16 @@ flowchart TD
     E -- não --> Y["Recusa"]
     E -- sim --> F["apt-get install --no-remove"]
     F --> G["Helper encerra; a janela oferece reiniciar"]
+```
+
+## Diagnóstico
+
+```mermaid
+flowchart TD
+    A["journalctl: kernel e serviços de hardware<br/>inicialização atual e anterior"] --> B["diagnose.py: regras fixas,<br/>sem dados pessoais"]
+    B --> C["Janela liga cada erro a um dispositivo"]
+    C --> D["Oferece reiniciar driver, ajustar parâmetro,<br/>backports ou outro driver"]
+    D --> E["Confirmação e Polkit"]
 ```
 
 ## Idiomas

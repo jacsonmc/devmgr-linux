@@ -2502,5 +2502,433 @@
  "Endereço (use https)": [
   "address (use https)",
   "dirección (use https)"
+ ],
+ "Instalar smartmontools": [
+  "Install smartmontools",
+  "Instalar smartmontools"
+ ],
+ "Aplicar ajuste": [
+  "Apply tweak",
+  "Aplicar ajuste"
+ ],
+ "Reiniciar driver": [
+  "Restart driver",
+  "Reiniciar controlador"
+ ],
+ "Diagnóstico": [
+  "Diagnostics",
+  "Diagnóstico"
+ ],
+ "Erros de hardware nos registros desta inicialização e da anterior. As correções podem não resolver defeitos físicos.": [
+  "Hardware errors in the logs of this boot and the previous one. The fixes may not solve physical faults.",
+  "Errores de hardware en los registros de este arranque y del anterior. Las correcciones pueden no resolver defectos físicos."
+ ],
+ "Os registros não têm erros de hardware reconhecidos.": [
+  "The logs have no recognized hardware errors.",
+  "Los registros no tienen errores de hardware reconocidos."
+ ],
+ "Instale o pacote devmgr-helper para ler os registros do sistema.": [
+  "Install the devmgr-helper package to read the system logs.",
+  "Instale el paquete devmgr-helper para leer los registros del sistema."
+ ],
+ "{} ocorrência(s) · última: {}": [
+  "{} occurrence(s) · last: {}",
+  "{} aparición(es) · última: {}"
+ ],
+ "Reiniciar o driver?": [
+  "Restart the driver?",
+  "¿Reiniciar el controlador?"
+ ],
+ "O dispositivo para por alguns segundos e volta. Se for a rede, a conexão cai nesse intervalo.": [
+  "The device stops for a few seconds and comes back. If it is the network, the connection drops meanwhile.",
+  "El dispositivo se detiene unos segundos y vuelve. Si es la red, la conexión se corta mientras tanto."
+ ],
+ "Aplicar o ajuste?": [
+  "Apply the tweak?",
+  "¿Aplicar el ajuste?"
+ ],
+ "O módulo {} passará a usar: {}. Vale ao reiniciar e pode ser desfeito pelo histórico.": [
+  "Module {} will use: {}. It applies after a restart and can be undone from the history.",
+  "El módulo {} usará: {}. Se aplica al reiniciar y se puede deshacer desde el historial."
+ ],
+ "Distribuição derivada do Debian.": [
+  "Debian-derived distribution.",
+  "Distribución derivada de Debian."
+ ],
+ "Componentes e repositórios de fabricantes são geridos pela própria distribuição.": [
+  "Components and vendor repositories are managed by the distribution itself.",
+  "Los componentes y repositorios de fabricantes los gestiona la propia distribución."
+ ],
+ "Exportar relatório…": [
+  "Export report…",
+  "Exportar informe…"
+ ],
+ "Salvar como .html, .md, .txt ou .json": [
+  "Save as .html, .md, .txt or .json",
+  "Guardar como .html, .md, .txt o .json"
+ ],
+ "inicialização anterior": [
+  "previous boot",
+  "arranque anterior"
+ ],
+ "Reiniciando o driver": [
+  "Restarting the driver",
+  "Reiniciando el controlador"
+ ],
+ "Nenhum erro encontrado": [
+  "No errors found",
+  "No se encontraron errores"
+ ],
+ "Documentos lidos": [
+  "Documents read",
+  "Documentos leídos"
+ ],
+ "nenhum": [
+  "none",
+  "ninguno"
+ ],
+ "Procurando uma versão que compile…": [
+  "Looking for a version that builds…",
+  "Buscando una versión que compile…"
+ ],
+ "Pacotes que faltam": [
+  "Missing packages",
+  "Paquetes que faltan"
+ ],
+ "Não encontrados nos repositórios": [
+  "Not found in the repositories",
+  "No encontrados en los repositorios"
+ ],
+ "Outros módulos necessários": [
+  "Other required modules",
+  "Otros módulos necesarios"
+ ],
+ "Instaladores próprios (não são executados)": [
+  "Own installers (not run)",
+  "Instaladores propios (no se ejecutan)"
+ ],
+ "Há módulos em subpastas": [
+  "There are modules in subfolders",
+  "Hay módulos en subcarpetas"
+ ],
+ "Nenhuma das outras versões testadas compilou neste kernel.": [
+  "None of the other versions tried builds on this kernel.",
+  "Ninguna de las otras versiones probadas compila en este kernel."
+ ],
+ "Instalar dependências": [
+  "Install dependencies",
+  "Instalar dependencias"
+ ],
+ "Documentação e dependências": [
+  "Documentation and dependencies",
+  "Documentación y dependencias"
+ ],
+ "Pacotes citados": [
+  "Packages mentioned",
+  "Paquetes citados"
+ ],
+ "todos já instalados": [
+  "all already installed",
+  "todos ya instalados"
+ ],
+ "Instruções de instalação do autor": [
+  "Author's installation instructions",
+  "Instrucciones de instalación del autor"
+ ],
+ "Só para leitura: confira antes de seguir": [
+  "Read only: check before going on",
+  "Solo lectura: revise antes de seguir"
+ ],
+ "Procurar versão que compile": [
+  "Find a version that builds",
+  "Buscar una versión que compile"
+ ],
+ "Faltam programas ou bibliotecas para compilar.": [
+  "Programs or libraries needed to build are missing.",
+  "Faltan programas o bibliotecas para compilar."
+ ],
+ "O código não acompanha as mudanças deste kernel. Outra versão do repositório pode compilar.": [
+  "The code has not kept up with changes in this kernel. Another version of the repository may build.",
+  "El código no se ha adaptado a los cambios de este kernel. Otra versión del repositorio puede compilar."
+ ],
+ "O compilador é diferente do usado para compilar o kernel.": [
+  "The compiler differs from the one used to build the kernel.",
+  "El compilador es distinto del usado para compilar el kernel."
+ ],
+ "A causa não foi reconhecida. Leia o registro acima e a documentação do repositório.": [
+  "The cause was not recognized. Read the log above and the repository documentation.",
+  "No se reconoció la causa. Lea el registro de arriba y la documentación del repositorio."
+ ],
+ "O kernel em uso não tem o arquivo {}: o código foi feito para outra versão do kernel.": [
+  "The running kernel does not have the file {}: the code was written for another kernel version.",
+  "El kernel en uso no tiene el archivo {}: el código se hizo para otra versión del kernel."
+ ],
+ "Falta o arquivo {}, que não vem de um pacote conhecido.": [
+  "File {} is missing and comes from no known package.",
+  "Falta el archivo {}, que no viene de un paquete conocido."
+ ],
+ "Relatório de hardware e drivers": [
+  "Hardware and driver report",
+  "Informe de hardware y controladores"
+ ],
+ "Kernel": [
+  "Kernel",
+  "Kernel"
+ ],
+ "Secure Boot": [
+  "Secure Boot",
+  "Secure Boot"
+ ],
+ "Sistema": [
+  "System",
+  "Sistema"
+ ],
+ "Dispositivos e drivers": [
+  "Devices and drivers",
+  "Dispositivos y controladores"
+ ],
+ "Erros nos registros": [
+  "Errors in the logs",
+  "Errores en los registros"
+ ],
+ "Histórico": [
+  "History",
+  "Historial"
+ ],
+ "Distribuição": [
+  "Distribution",
+  "Distribución"
+ ],
+ "Arquitetura": [
+  "Architecture",
+  "Arquitectura"
+ ],
+ "Headers do kernel": [
+  "Kernel headers",
+  "Cabeceras del kernel"
+ ],
+ "Item": [
+  "Item",
+  "Elemento"
+ ],
+ "Valor": [
+  "Value",
+  "Valor"
+ ],
+ "Categoria": [
+  "Category",
+  "Categoría"
+ ],
+ "Local": [
+  "Location",
+  "Ubicación"
+ ],
+ "Problema": [
+  "Problem",
+  "Problema"
+ ],
+ "Vezes": [
+  "Count",
+  "Veces"
+ ],
+ "Última": [
+  "Last",
+  "Última"
+ ],
+ "Registro": [
+  "Log line",
+  "Registro"
+ ],
+ "Título": [
+  "Title",
+  "Título"
+ ],
+ "Detalhe": [
+  "Detail",
+  "Detalle"
+ ],
+ "Estado": [
+  "State",
+  "Estado"
+ ],
+ "Origem": [
+  "Origin",
+  "Origen"
+ ],
+ "Data": [
+  "Date",
+  "Fecha"
+ ],
+ "Alteração": [
+  "Change",
+  "Cambio"
+ ],
+ "Situação": [
+  "Status",
+  "Situación"
+ ],
+ "A placa de vídeo travou": [
+  "The video card hung",
+  "La tarjeta de vídeo se colgó"
+ ],
+ "O driver de vídeo parou de responder. Uma versão mais nova do kernel, do firmware ou do Mesa costuma corrigir; outro driver é a alternativa.": [
+  "The video driver stopped responding. A newer kernel, firmware or Mesa usually fixes it; another driver is the alternative.",
+  "El controlador de vídeo dejó de responder. Un kernel, firmware o Mesa más nuevo suele corregirlo; otro controlador es la alternativa."
+ ],
+ "O firmware do aparelho falhou": [
+  "The device firmware crashed",
+  "El firmware del aparato falló"
+ ],
+ "O programa gravado que o driver carrega no aparelho parou. Reiniciar o driver recupera na hora; uma versão mais nova do firmware ou do kernel costuma evitar a repetição.": [
+  "The program the driver loads into the device stopped. Restarting the driver recovers it right away; a newer firmware or kernel usually prevents it from happening again.",
+  "El programa que el controlador carga en el aparato se detuvo. Reiniciar el controlador lo recupera al momento; un firmware o kernel más nuevo suele evitar que se repita."
+ ],
+ "A placa de rede parou de transmitir": [
+  "The network card stopped transmitting",
+  "La tarjeta de red dejó de transmitir"
+ ],
+ "A conexão cai quando isso acontece. Reinicie o driver; se repetir, experimente outro driver ou uma versão mais nova.": [
+  "The connection drops when this happens. Restart the driver; if it repeats, try another driver or a newer version.",
+  "La conexión se corta cuando ocurre. Reinicie el controlador; si se repite, pruebe otro controlador o una versión más nueva."
+ ],
+ "O Bluetooth não respondeu": [
+  "Bluetooth did not respond",
+  "El Bluetooth no respondió"
+ ],
+ "Reiniciar o driver costuma recuperar. Se repetir, atualize o firmware do adaptador.": [
+  "Restarting the driver usually recovers it. If it repeats, update the adapter firmware.",
+  "Reiniciar el controlador suele recuperarlo. Si se repite, actualice el firmware del adaptador."
+ ],
+ "O dispositivo de áudio não respondeu": [
+  "The audio device did not respond",
+  "El dispositivo de audio no respondió"
+ ],
+ "Sem resposta do codec não há som. Reinicie o driver; para placas Intel, o driver SOF e o pacote firmware-sof-signed são a alternativa.": [
+  "Without a codec response there is no sound. Restart the driver; for Intel cards, the SOF driver and the firmware-sof-signed package are the alternative.",
+  "Sin respuesta del códec no hay sonido. Reinicie el controlador; en placas Intel, el controlador SOF y el paquete firmware-sof-signed son la alternativa."
+ ],
+ "Falha ao suspender ou retomar": [
+  "Suspend or resume failure",
+  "Fallo al suspender o reanudar"
+ ],
+ "Este dispositivo atrapalhou a suspensão. Atualize o driver e o firmware; um BIOS mais novo também pode corrigir.": [
+  "This device got in the way of suspend. Update the driver and firmware; a newer BIOS may also fix it.",
+  "Este dispositivo interfirió con la suspensión. Actualice el controlador y el firmware; una BIOS más nueva también puede corregirlo."
+ ],
+ "O driver não conseguiu iniciar o dispositivo": [
+  "The driver could not start the device",
+  "El controlador no pudo iniciar el dispositivo"
+ ],
+ "O driver foi carregado mas recusou o aparelho. Verifique o firmware e experimente outro driver ou uma versão mais nova do kernel.": [
+  "The driver loaded but rejected the device. Check the firmware and try another driver or a newer kernel.",
+  "El controlador se cargó pero rechazó el aparato. Revise el firmware y pruebe otro controlador o un kernel más nuevo."
+ ],
+ "Erros de leitura ou gravação": [
+  "Read or write errors",
+  "Errores de lectura o escritura"
+ ],
+ "Faça backup agora. Erros assim vêm de disco, cabo ou controlador com defeito: nenhum driver conserta um disco que está falhando.": [
+  "Back up now. Errors like these come from a faulty disk, cable or controller: no driver fixes a failing disk.",
+  "Haga una copia de seguridad ya. Estos errores vienen de un disco, cable o controlador defectuoso: ningún controlador arregla un disco que está fallando."
+ ],
+ "Falhas de comunicação USB": [
+  "USB communication failures",
+  "Fallos de comunicación USB"
+ ],
+ "Costuma ser cabo, porta ou falta de energia. Troque de porta ou de cabo; um hub com fonte própria ajuda em aparelhos que consomem muito.": [
+  "Usually the cable, the port or lack of power. Try another port or cable; a powered hub helps with power-hungry devices.",
+  "Suele ser el cable, el puerto o falta de energía. Cambie de puerto o de cable; un concentrador con alimentación propia ayuda con aparatos que consumen mucho."
+ ],
+ "O aparelho USB está sendo reiniciado repetidamente": [
+  "The USB device keeps being reset",
+  "El aparato USB se reinicia repetidamente"
+ ],
+ "Uma ou outra reinicialização é normal; muitas indicam cabo, porta ou energia insuficiente.": [
+  "An occasional reset is normal; many point to the cable, port or insufficient power.",
+  "Algún reinicio es normal; muchos indican un problema de cable, puerto o energía insuficiente."
+ ],
+ "Falha dentro do kernel": [
+  "Failure inside the kernel",
+  "Fallo dentro del kernel"
+ ],
+ "Um erro de programação no kernel ou em um módulo. Se for de um driver instalado por fora (DKMS), volte ao driver do kernel ou atualize-o.": [
+  "A programming error in the kernel or a module. If it comes from an add-on (DKMS) driver, go back to the kernel driver or update it.",
+  "Un error de programación en el kernel o en un módulo. Si viene de un controlador externo (DKMS), vuelva al controlador del kernel o actualícelo."
+ ],
+ "Superaquecimento": [
+  "Overheating",
+  "Sobrecalentamiento"
+ ],
+ "Limpe as ventoinhas e saídas de ar e confira a refrigeração. O sistema reduz a velocidade ou desliga para se proteger.": [
+  "Clean the fans and air vents and check the cooling. The system slows down or shuts off to protect itself.",
+  "Limpie los ventiladores y salidas de aire y revise la refrigeración. El sistema reduce la velocidad o se apaga para protegerse."
+ ],
+ "O hardware relatou um erro": [
+  "The hardware reported an error",
+  "El hardware notificó un error"
+ ],
+ "Processador, memória ou placa-mãe registraram uma falha. Teste a memória, retire overclock e, se repetir, procure assistência.": [
+  "The processor, memory or motherboard logged a fault. Test the memory, remove overclocking and, if it repeats, seek service.",
+  "El procesador, la memoria o la placa base registraron un fallo. Pruebe la memoria, quite el overclock y, si se repite, acuda al servicio técnico."
+ ],
+ "Erros no barramento PCIe": [
+  "PCIe bus errors",
+  "Errores en el bus PCIe"
+ ],
+ "Erros corrigidos esporádicos não afetam o uso. Muitos indicam encaixe, riser ou economia de energia do PCIe.": [
+  "Sporadic corrected errors do not affect use. Many point to the slot, riser or PCIe power saving.",
+  "Errores corregidos esporádicos no afectan al uso. Muchos indican problemas de ranura, riser o ahorro de energía PCIe."
+ ],
+ "Erros do BIOS (ACPI)": [
+  "BIOS errors (ACPI)",
+  "Errores de la BIOS (ACPI)"
+ ],
+ "Vêm das tabelas do BIOS e quase sempre são inofensivos. Uma atualização do BIOS pode eliminá-los.": [
+  "They come from BIOS tables and are almost always harmless. A BIOS update may remove them.",
+  "Vienen de las tablas de la BIOS y casi siempre son inofensivos. Una actualización de la BIOS puede eliminarlos."
+ ],
+ "A detecção de um dispositivo demorou ou falhou": [
+  "Detecting a device took too long or failed",
+  "La detección de un dispositivo tardó o falló"
+ ],
+ "Se algum aparelho não aparece, reconecte-o ou reinicie o computador.": [
+  "If a device does not show up, reconnect it or restart the computer.",
+  "Si algún aparato no aparece, vuelva a conectarlo o reinicie el equipo."
+ ],
+ "Um serviço de hardware relatou erro": [
+  "A hardware service reported an error",
+  "Un servicio de hardware notificó un error"
+ ],
+ "Veja a linha registrada em Detalhes. Reiniciar o computador resolve falhas passageiras.": [
+  "See the logged line under Details. Restarting the computer clears passing failures.",
+  "Vea la línea registrada en Detalles. Reiniciar el equipo resuelve fallos pasajeros."
+ ],
+ "O driver {} não voltou. Reinicie o computador.": [
+  "Driver {} did not come back. Restart the computer.",
+  "El controlador {} no volvió. Reinicie el equipo."
+ ],
+ "O dispositivo está sem driver.": [
+  "The device has no driver.",
+  "El dispositivo no tiene controlador."
+ ],
+ "O driver de vídeo não pode ser reiniciado com o sistema em uso.": [
+  "The video driver cannot be restarted while the system is in use.",
+  "El controlador de vídeo no se puede reiniciar con el sistema en uso."
+ ],
+ "Há um disco em uso neste dispositivo. Reiniciá-lo derrubaria o sistema.": [
+  "A disk on this device is in use. Restarting it would bring the system down.",
+  "Hay un disco en uso en este dispositivo. Reiniciarlo tumbaría el sistema."
+ ],
+ "Driver {} reiniciado.": [
+  "Driver {} restarted.",
+  "Controlador {} reiniciado."
+ ],
+ "Componentes e repositórios de fabricantes só são alterados no Debian.": [
+  "Components and vendor repositories are only changed on Debian.",
+  "Los componentes y repositorios de fabricantes solo se cambian en Debian."
+ ],
+ "driver {} reiniciado em {}": [
+  "driver {} restarted on {}",
+  "controlador {} reiniciado en {}"
  ]
 }

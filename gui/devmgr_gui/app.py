@@ -14,10 +14,10 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from devmgr_core import __version__, catalog, licenses, update, vendor as vd  # noqa: E402
 
-from . import advice, fwupd, i18n, watch   # noqa: E402
+from . import advice, fwupd, i18n, report, watch   # noqa: E402
 from . import options as opt         # noqa: E402
 from .backend import RUN, Backend, State  # noqa: E402
-from .dialogs import (ImportDialog, JobDialog, MokDialog, RepoDialog,  # noqa: E402
+from .dialogs import (ImportDialog, JobDialog, configured_params, MokDialog, RepoDialog,  # noqa: E402
                       details_dialog, label)
 from .hardware import CATEGORIES, Device  # noqa: E402
 from .i18n import tr                       # noqa: E402
@@ -29,6 +29,7 @@ ICONS = {"Vídeo": ("video-display-symbolic", "icon-video"),
          "USB": ("media-removable-symbolic", "icon-usb"),
          "Outros": ("computer-symbolic", "icon-other")}
 ADVICE, FIRMWARE = "Sugestões", "Firmware dos aparelhos"
+DIAGNOSIS = "Diagnóstico"
 HISTORY, DKMS, REPOS = "Histórico e rollback", "Drivers DKMS", "Repositórios"
 
 
@@ -121,7 +122,7 @@ class MainWindow(Adw.ApplicationWindow):
             child=Adw.Clamp(maximum_size=1080, tightening_threshold=1000, child=self.body), vexpand=True, hexpand=True,
             hscrollbar_policy=Gtk.PolicyType.NEVER)
         spinner = Adw.StatusPage(title=tr("Lendo o hardware…"))
-        spinner.set_child(Adw.Spinner(width_request=36, height_request=36))
+        spinner.set_child(Gtk.Spinner(spinning=True, width_request=36, height_request=36))
         self.stack = Gtk.Stack(hexpand=True)
         self.stack.add_named(spinner, "loading")
         self.stack.add_named(self.scroller, "content")
@@ -243,7 +244,8 @@ class MainWindow(Adw.ApplicationWindow):
         s = self.state
         counts = [("Todos", len(s.devices))]
         counts += [(c, sum(d.category == c for d in s.devices)) for c in CATEGORIES]
-        counts += [None, (ADVICE, len(self.tips())), (FIRMWARE, len(s.firmware)),
+        counts += [None, (ADVICE, len(self.tips())), (DIAGNOSIS, len(s.diagnostics)),
+                   (FIRMWARE, len(s.firmware)),
                    (HISTORY, len(s.history)), (DKMS, len(s.dkms)),
                    (REPOS, sum(x.enabled for x in s.sources))]
         for item in counts:
@@ -269,7 +271,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.scroller.get_vadjustment().set_value(0)
 
     def on_search(self, _entry) -> None:
-        if self.page in (ADVICE, FIRMWARE, HISTORY, DKMS, REPOS) and self.search.get_text():
+        if self.page in (ADVICE, DIAGNOSIS, FIRMWARE, HISTORY, DKMS, REPOS) and self.search.get_text():
             self.page = "Todos"
             self.render_nav()
         self.render_body()
@@ -277,7 +279,7 @@ class MainWindow(Adw.ApplicationWindow):
     def render_body(self) -> None:
         while child := self.body.get_first_child():
             self.body.remove(child)
-        {ADVICE: self.render_advice, FIRMWARE: self.render_firmware, HISTORY: self.render_history, DKMS: self.render_dkms,
+        {ADVICE: self.render_advice, DIAGNOSIS: self.render_diagnosis, FIRMWARE: self.render_firmware, HISTORY: self.render_history, DKMS: self.render_dkms,
          REPOS: self.render_repos}.get(self.page, self.render_devices)()
 
     def banner(self, title: str, text: str, button: str | None, on_click=None) -> None:
@@ -598,7 +600,7 @@ class MainWindow(Adw.ApplicationWindow):
     def install_version(self, o: opt.Option, ver: opt.Version) -> None:
         """Ativa o que falta (componentes, fabricante) e então planeja os pacotes."""
         steps, reasons = [], []
-        for c in ver.components:
+        for c in (ver.components if self.state.distro.is_debian else []):
             steps.append((f"Ativando {c}", "SetComponent", "(sb)", (c, True)))
             reasons.append(tr(f"o componente {c} do Debian"))
         if ver.vendor and self.state.vendors.get(ver.vendor) != ver.vendor_version:
@@ -726,6 +728,48 @@ class MainWindow(Adw.ApplicationWindow):
             show.connect("clicked", lambda *_: self.ignore(set()))
             self.body.append(show)
 
+    def render_diagnosis(self) -> None:
+        g = self.group(DIAGNOSIS, "Erros de hardware nos registros desta inicialização e da "
+                       "anterior. As correções podem não resolver defeitos físicos.")
+        export = Gtk.Button(label=tr("Exportar relatório…"), valign=Gtk.Align.CENTER)
+        export.connect("clicked", self.on_export)
+        g.set_header_suffix(export)
+        if not self.state.diagnostics:
+            text = ("Os registros não têm erros de hardware reconhecidos." if self.state.helper
+                    else "Instale o pacote devmgr-helper para ler os registros do sistema.")
+            self.body.append(Adw.StatusPage(icon_name="emblem-ok-symbolic",
+                                            title=tr("Nenhum erro encontrado"),
+                                            description=tr(text)))
+        for x in self.state.diagnostics:
+            row = Adw.ExpanderRow(title=GLib.markup_escape_text(
+                f"{x.name or tr('Sistema')}: {tr(x.title)}"))
+            seen = tr(f"{x.count} ocorrência(s) · última: {when(x.last)}")
+            if x.previous:
+                seen += " · " + tr("inicialização anterior")
+            row.set_subtitle(GLib.markup_escape_text(seen))
+            icon = Gtk.Image(icon_name="dialog-warning-symbolic" if x.level == advice.PROBLEM
+                             else "dialog-information-symbolic")
+            row.add_prefix(icon)
+            body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=12,
+                           margin_bottom=12, margin_start=14, margin_end=14)
+            body.append(label(x.advice, wrap=True))
+            body.append(label(GLib.markup_escape_text(x.sample), "dim-text", wrap=True,
+                              wrap_mode=Pango.WrapMode.WORD_CHAR, selectable=True,
+                              use_markup=True))
+            buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+            actions = list(x.actions)
+            if x.address and not any(f[0] == "device" for _t, f in actions):
+                actions.append(("Ver dispositivo", ("device",)))
+            for text, fix in actions:
+                btn = Gtk.Button(label=tr(text),
+                                 sensitive=self.state.helper or fix[0] == "device")
+                btn.connect("clicked", lambda _b, x=x, f=fix: self.apply_fix(
+                    advice.Suggestion(x.key, x.level, x.title, x.advice, x.address, "", f)))
+                buttons.append(btn)
+            body.append(buttons)
+            row.add_row(Gtk.ListBoxRow(child=body, activatable=False, selectable=False))
+            g.add(row)
+
     def ignore(self, keys: set[str]) -> None:
         self.ignored = keys
         if not self.backend.demo:
@@ -741,6 +785,24 @@ class MainWindow(Adw.ApplicationWindow):
     def apply_fix(self, x) -> None:
         """Leva a sugestão ao mesmo fluxo da escolha manual, com a mesma confirmação."""
         kind, *data = x.fix
+        if kind == "device":
+            self.show_device(x.address)
+            return
+        if kind == "reset":
+            self.confirm("Reiniciar o driver?", "O dispositivo para por alguns segundos e volta. "
+                         "Se for a rede, a conexão cai nesse intervalo.", "Reiniciar driver",
+                         lambda: self.job("Reiniciando o driver", "ResetDevice", "(s)", (data[0],)))
+            return
+        if kind == "params":
+            module, values = data
+            merged = {**configured_params(module), **dict(x.split("=", 1) for x in values)}
+            params = [f"{k}={val}" for k, val in merged.items()]
+            self.confirm("Aplicar o ajuste?", f"O módulo {module} passará a usar: "
+                         f"{', '.join(params)}. Vale ao reiniciar e pode ser desfeito pelo "
+                         "histórico.", "Aplicar", lambda: self.job(
+                             f"Salvando parâmetros de {module}", "SetModuleOptions", "(sas)",
+                             (module, params), True))
+            return
         if kind == "option":
             d = next((d for d in self.state.devices if d.address == x.address), None)
             o = next((o for o in self.state.options.get(x.address, []) if o.key == data[0]), None)
@@ -876,7 +938,11 @@ class MainWindow(Adw.ApplicationWindow):
     def render_repos(self) -> None:
         if self.state.apt_error:
             self.banner("Não consegui ler o APT.", GLib.markup_escape_text(self.state.apt_error), None)
+        if not self.state.distro.is_debian:
+            self.banner("Distribuição derivada do Debian.", "Componentes e repositórios de "
+                        "fabricantes são geridos pela própria distribuição.", None)
         g = self.group("Componentes do Debian", "Partes do repositório oficial.")
+        g.set_visible(self.state.distro.is_debian)
         for src in (x for x in self.state.sources if x.kind == "component"):
             row = self.row(src.name, src.detail)
             if src.enabled and not src.managed:
@@ -890,6 +956,7 @@ class MainWindow(Adw.ApplicationWindow):
             g.add(row)
         g = self.group("Fabricantes", "Repositórios oficiais com mais versões de driver. Só entram "
                        "em uso quando você escolhe uma versão deles.")
+        g.set_visible(self.state.distro.is_debian)
         for src in (x for x in self.state.sources if x.kind == "vendor"):
             row = self.row(vd.VENDORS[src.name].title, src.detail)
             newest = (vd.VENDORS[src.name].versions or ("",))[0]
@@ -1023,20 +1090,18 @@ class MainWindow(Adw.ApplicationWindow):
                 "Reiniciar o aplicativo", self.restart)))
 
     def on_export(self, *_):
-        dlg = Gtk.FileDialog(initial_name="hardware.txt")
+        dlg = Gtk.FileDialog(initial_name="relatorio-hardware.html",
+                             title=tr("Salvar como .html, .md, .txt ou .json"))
 
         def done(d, res):
             try:
                 path = d.save_finish(res).get_path()
             except GLib.Error:
                 return
-            lines = [self.state.system, ""]
-            for d_ in self.state.devices:
-                lines.append(f"[{d_.category}] {d_.name} | {d_.location} | {d_.ids or '-'} | "
-                             f"driver: {d_.driver or '-'}")
+            fmt = os.path.splitext(path)[1].lstrip(".").lower()
             try:
                 with open(path, "w") as f:
-                    f.write("\n".join(lines) + "\n")
+                    f.write(report.build(self.state, fmt if fmt in report.FORMATS else "txt"))
                 self.toast("Relatório salvo.")
             except OSError as e:
                 self.toast(f"Não consegui salvar: {e.strerror}")

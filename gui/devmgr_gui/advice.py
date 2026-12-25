@@ -11,7 +11,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from devmgr_core import catalog, licenses
+from devmgr_core import catalog, diagnose, distro, licenses
 
 from . import options as opt
 from .aptinfo import AptInfo
@@ -36,7 +36,37 @@ class Suggestion:
     # ("option", chave, rótulo da versão) · ("install", título, pacotes, reinicia)
     # ("component", nome) · ("mok",) · ("reboot",) · ("dkms", nome, versão)
     # ("undo", registro) · ("import",) · ("fwupd", id) · ("enable", endereço)
+    # ("reset", endereço) · ("params", módulo, [nome=valor]) · ("device",)
     fix: tuple = ()
+
+
+@dataclass
+class Diagnosis:
+    """Um erro dos registros do sistema, ligado a um dispositivo e ao que tentar."""
+    key: str
+    level: str
+    name: str                # dispositivo, ou "" quando o registro não diz qual
+    title: str
+    advice: str
+    address: str = ""
+    count: int = 1
+    last: int = 0
+    previous: bool = False
+    sample: str = ""
+    actions: list[tuple[str, tuple]] = field(default_factory=list)    # (botão, correção)
+
+
+# (regra, driver) -> parâmetros que costumam contornar o erro. O helper confere se existem.
+WORKAROUNDS = {
+    ("firmware_crash", "iwlwifi"): ("iwlwifi", ["power_save=0"]),
+    ("net_timeout", "iwlwifi"): ("iwlwifi", ["power_save=0"]),
+    ("firmware_crash", "rtw89_pci"): ("rtw89_pci", ["disable_aspm_l1=y", "disable_aspm_l1ss=y"]),
+    ("gpu_hang", "i915"): ("i915", ["enable_psr=0"]),
+    ("audio", "snd_hda_intel"): ("snd_hda_intel", ["power_save=0"]),
+}
+RESETTABLE = ("firmware_crash", "net_timeout", "bluetooth", "audio", "probe", "usb", "usb_reset",
+              "crash")
+UPDATABLE = ("gpu_hang", "firmware_crash", "net_timeout", "bluetooth", "audio", "suspend", "probe")
 
 
 @dataclass
@@ -48,6 +78,8 @@ class Facts:
     virtual: bool = False
     reboot_required: bool = False
     rfkill: list[tuple[str, str]] = field(default_factory=list)  # (nome, "hard"/"soft")
+    events: list[dict] = field(default_factory=list)             # diagnose.analyze
+    distro: distro.Distro = field(default_factory=lambda: distro.Distro("debian", "Debian"))
 
 
 def gather(client) -> Facts:
@@ -59,7 +91,46 @@ def gather(client) -> Facts:
                 _read(f"{path}/type"), _read(f"{path}/type")), kind))
     return Facts(os.uname().release, client.firmware_errors(), _read("/proc/cmdline"),
                  " hypervisor" in _read("/proc/cpuinfo"), os.path.exists("/run/reboot-required"),
-                 sorted(set(rfkill)))
+                 sorted(set(rfkill)), client.kernel_events(), distro.detect())
+
+
+def diagnostics(s, facts: Facts) -> list[Diagnosis]:
+    out = []
+    for e in facts.events:
+        rule = diagnose.BY_KEY.get(e["rule"])
+        if not rule:
+            continue
+        d = next((d for d in s.devices
+                  if e["device"] and e["device"] in (d.address, d.bind_address)), None)
+        item = Diagnosis(f"log:{rule.key}:{d.address if d else e['device']}", rule.level,
+                         (d.name if d else e["device"]) or "", rule.title, rule.advice,
+                         d.address if d else "", e["count"], e["last"], e["previous"], e["sample"])
+        if d and not d.disabled:
+            _actions(s, facts, rule.key, d, e, item)
+        elif rule.key == "disk_io":
+            _smart(item)
+        out.append(item)
+    return out
+
+
+def _smart(item: Diagnosis) -> None:
+    item.actions.append(("Instalar smartmontools",
+                         ("install", "smartmontools", ["smartmontools"], False)))
+
+
+def _actions(s, facts: Facts, rule: str, d: Device, e: dict, item: Diagnosis) -> None:
+    driver = d.driver or e["driver"]
+    if found := WORKAROUNDS.get((rule, driver)) or WORKAROUNDS.get((rule, e["driver"])):
+        item.actions.append(("Aplicar ajuste", ("params", *found)))
+    if rule in RESETTABLE and d.driver and d.bus in ("pci", "usb") \
+            and d.category not in ("Vídeo", "Armazenamento"):
+        item.actions.append(("Reiniciar driver", ("reset", d.address)))
+    if rule in UPDATABLE and facts.distro.is_debian and not s.backports:
+        item.actions.append(("Ativar backports", ("component", "backports")))
+    if any(not o.current for o in s.options.get(d.address, [])):
+        item.actions.append(("Ver opções", ("device",)))
+    if rule == "disk_io":
+        _smart(item)
 
 
 def advise(s, apt: AptInfo, facts: Facts) -> list[Suggestion]:
@@ -68,6 +139,15 @@ def advise(s, apt: AptInfo, facts: Facts) -> list[Suggestion]:
     devices = {d.address: d for d in s.devices}
     covered = _firmware(s, apt, facts, devices, out)
     _system(s, apt, facts, out)
+    for x in s.diagnostics:
+        # Avisos informativos ficam só na página Diagnóstico; da inicialização anterior,
+        # só o que costuma obrigar a reiniciar.
+        rule = x.key.split(":")[1]
+        if x.level == diagnose.PROBLEM and (not x.previous
+                                            or rule in ("crash", "gpu_hang", "suspend")):
+            button, fix = x.actions[0] if x.actions else ("", ())
+            out.append(Suggestion(x.key, PROBLEM, f"{x.name or 'Sistema'}: {x.title}", x.advice,
+                                  x.address, button, fix))
     for d in s.devices:
         options = s.options.get(d.address, [])
         if d.disabled:
@@ -82,6 +162,11 @@ def advise(s, apt: AptInfo, facts: Facts) -> list[Suggestion]:
         if d.category == "Vídeo" and d.driver:
             _video(d, options, out)
         _hints(d, out)
+    if not facts.distro.is_debian:
+        # Fora do Debian o aplicativo não altera os repositórios do sistema.
+        for x in out:
+            if x.fix[:1] == ("component",):
+                x.button, x.fix = "", ()
     seen, unique = set(), []
     for x in out:
         if x.key not in seen:
@@ -96,6 +181,9 @@ def _firmware(s, apt, facts, devices, out) -> set[str]:
     for item in facts.firmware_errors:
         d = devices.get(item["device"])
         package = catalog.firmware_package(item["file"])
+        # Nas derivadas do Ubuntu o firmware vem quase todo em um pacote só.
+        if package and facts.distro.base == "ubuntu" and package != "wireless-regdb":
+            package = "linux-firmware"
         name = d.name if d else "Wi-Fi" if package == "wireless-regdb" else "Um dispositivo"
         kind = licenses.LABEL[catalog.firmware_license(package)[0]].lower()
         detail = f"O kernel procurou {item['file']} e não encontrou."

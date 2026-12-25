@@ -20,6 +20,13 @@ Problems and improvements found. Nothing changes without confirmation.
 
 ![Suggestions](../../telas/en/03-suggestions.png)
 
+## Diagnostics
+
+Hardware errors found in the logs. Open a row to see the explanation, the logged line and the
+possible actions. Every fix asks for confirmation.
+
+![Diagnostics](../../telas/en/16-diagnostics.png)
+
 ## Device firmware
 
 Versions published by vendors on LVFS, through `fwupd`. **Flashing firmware cannot be undone**,

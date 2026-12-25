@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from gi.repository import GLib
 
-from devmgr_core import catalog, licenses
+from devmgr_core import catalog, distro, licenses
 
 from . import advice, fwupd
 from . import options as opt
@@ -54,6 +54,8 @@ class State:
     firmware: list = field(default_factory=list)         # fwupd.Firmware
     fwupd: bool = False
     suggestions: list = field(default_factory=list)      # advice.Suggestion
+    diagnostics: list = field(default_factory=list)      # advice.Diagnosis
+    distro: distro.Distro = field(default_factory=lambda: distro.Distro("debian", "Debian"))
 
     @property
     def last_change(self) -> dict | None:
@@ -83,15 +85,8 @@ def mok_enrolled() -> bool:
     return os.path.exists(cert) and "already enrolled" in run(["mokutil", "--test-key", cert])
 
 
-def _system_label() -> str:
-    try:
-        text = open("/etc/os-release").read()
-    except OSError:
-        text = ""
-    m = re.search(r'^VERSION_ID="?([\d.]+)', text, re.M)
-    n = re.search(r'^ID="?(\w+)', text, re.M)
-    kernel = os.uname().release.split("+")[0]
-    return f"{(n[1].capitalize() if n else 'Linux')} {m[1] if m else ''} · kernel {kernel}"
+def _system_label(found: distro.Distro) -> str:
+    return f"{found.label} · kernel {os.uname().release.split('+')[0]}"
 
 
 def _dkms_entries() -> list[DkmsEntry]:
@@ -180,9 +175,12 @@ class Backend:
         s.dkms = _dkms_entries()
         s.sources = apt.sources() if not apt.error else []
         s.helper = self.client.available()
-        s.system = _system_label()
+        s.distro = distro.detect()
+        s.system = _system_label(s.distro)
         s.fwupd, s.firmware = fwupd.installed(), fwupd.load()
-        s.suggestions = advice.advise(s, apt, advice.gather(self.client))
+        facts = advice.gather(self.client)
+        s.diagnostics = advice.diagnostics(s, facts)
+        s.suggestions = advice.advise(s, apt, facts)
         return s
 
     def simulate(self, action: str, names: list[str], release: str = "",
