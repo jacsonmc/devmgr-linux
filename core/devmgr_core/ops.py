@@ -16,6 +16,7 @@ import time
 import uuid
 from typing import Callable
 
+from . import __version__, update
 from . import validate as v
 from . import vendor as vd
 
@@ -1024,6 +1025,45 @@ def rebuild_dkms(name: str, version: str, log: Log) -> str:
         raise
     _initramfs(log)
     return f"{name} {version} compilado para o kernel em uso."
+
+
+# -------------------------------------------------------- atualização própria
+
+SELF_UPDATE_FLAG = "/run/devmgr-self-update"     # o postinst não derruba o helper
+
+
+def self_update(version: str, log: Log) -> str:
+    """Baixa do GitHub e instala uma versão mais nova deste aplicativo."""
+    if not update.is_newer(version, __version__):
+        raise ValueError(f"A versão {version} não é mais nova que a instalada ({__version__}).")
+    log(f"Baixando a versão {version} de github.com/{update.REPO}")
+    files = update.download(version)
+    folder = p(f"{STATE}/update")
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder, mode=0o755)
+    try:
+        paths = []
+        for package in update.PACKAGES:
+            name = update.package_file(package, version)
+            path = os.path.join(folder, name)
+            with open(path, "wb") as f:
+                f.write(files[name])
+            os.chmod(path, 0o644)
+            fields = run(["dpkg-deb", "--show", "--showformat=${Package} ${Version}", path],
+                         lambda _l: None).strip()
+            if fields != f"{package} {version}":
+                raise RuntimeError(f"{name} não é o pacote esperado. Nada foi instalado.")
+            paths.append(path)
+        _finish_dpkg(log)
+        write(SELF_UPDATE_FLAG, "")
+        try:
+            run([*APT, "--no-remove", "install", "--", *paths], log)
+        finally:
+            write(SELF_UPDATE_FLAG, None)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    record("update", f"atualização do devmgr para {version}", ["self"], None)
+    return f"devmgr {version} instalado."
 
 
 # --------------------------------------------------------------- diagnóstico

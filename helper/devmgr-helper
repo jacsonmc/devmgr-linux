@@ -35,6 +35,7 @@ METHODS = {
     "RebuildDkms": ("install-dkms", ops.rebuild_dkms, "ss"),
     "SetupMok": ("mok", ops.setup_mok, "s"),
     "Undo": ("undo", ops.undo, "s"),
+    "UpdateApp": ("self-update", ops.self_update, "s"),
 }
 # Só leitura: não pedem senha nem alteram nada.
 READ_ONLY = {"FirmwareErrors": ops.firmware_errors}
@@ -127,6 +128,8 @@ class Service:
             finally:
                 self.lock.release()
             invocation.return_value(GLib.Variant("(s)", (result,)))
+            if method == "UpdateApp":
+                GLib.timeout_add(1500, self.loop.quit)   # a próxima chamada usa o código novo
         except Exception as e:  # noqa: BLE001 - o erro vai para a interface
             print(f"{method}: {e}", file=sys.stderr, flush=True)
             invocation.return_dbus_error("org.devmgr.Helper.Error", str(e) or type(e).__name__)

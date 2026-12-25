@@ -23,7 +23,7 @@ GIT = ["git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
 
 
 def _run(args: list[str], log=lambda _l: None, timeout: int = 900) -> str:
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C.UTF-8",
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C.UTF-8", "LANGUAGE": "C",
            "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"}
     proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, errors="replace", env=env)

@@ -1,3 +1,5 @@
+[English](en/USER-GUIDE.md) · **Português**
+
 # Guia de uso
 
 As capturas 01 a 09 usam o modo de demonstração (`devmgr --demo`), com hardware fictício.
@@ -63,6 +65,15 @@ faça a compilação de teste e só então instale.
 | Compilação de teste | ![](../telas/13-vm-github-compilado.png) |
 | Firmware | ![](../telas/14-vm-firmware.png) |
 
+## Preferências: idioma e atualizações
+
+![Preferências](../telas/15-preferencias.png)
+
+- **Idioma:** automático, português, inglês ou espanhol. Vale ao reabrir o aplicativo.
+- **Verificar ao abrir o aplicativo:** consulta o GitHub por uma versão nova.
+- **Verificar agora:** consulta na hora; se houver versão nova, mostra as notas e pergunta
+  antes de instalar.
+
 ## Secure Boot
 
 Drivers compilados precisam ser assinados. Use **Configurar chave MOK**, defina uma senha
@@ -73,6 +84,7 @@ temporária (8 a 64 caracteres), reinicie e escolha *Enroll MOK* na tela azul.
 | Caminho | Conteúdo |
 |---|---|
 | `/var/lib/devmgr/history.json` | histórico (últimas 300 entradas) |
+| `~/.config/devmgr/settings.json` | idioma e verificação de atualização (do usuário) |
 | `/var/lib/devmgr/dkms/` | origem e commit dos drivers importados |
 | `/etc/modprobe.d/devmgr-*` | bloqueios, escolhas e parâmetros de módulos |
 | `/etc/udev/rules.d/60-devmgr-*` | driver escolhido ou dispositivo desativado |

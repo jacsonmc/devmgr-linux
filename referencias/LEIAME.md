@@ -9,3 +9,12 @@
 
 O protótipo é mantido como registro histórico: não é empacotado e não deve ser instalado.
 Estes materiais seguem a [licença do repositório](../LICENSE).
+
+---
+
+## In English
+
+Material the project started from: [`prototipo/`](prototipo/) is the first prototype (v0.1),
+received as `devmgr.zip` and kept only as a record (not packaged, do not install it);
+[`janela-principal.pdf`](janela-principal.pdf) is the main window design used as a model.
+Both follow the [repository license](../LICENSE).

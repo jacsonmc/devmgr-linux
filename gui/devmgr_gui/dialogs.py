@@ -10,10 +10,11 @@ from devmgr_core import licenses, validate as v
 
 from . import gitimport
 from .hardware import module_params
+from .i18n import tr
 
 
 def label(text: str, *classes: str, **props) -> Gtk.Label:
-    w = Gtk.Label(label=text, xalign=0, **props)
+    w = Gtk.Label(label=text if props.get("use_markup") else tr(text), xalign=0, **props)
     for c in classes:
         w.add_css_class(c)
     return w
@@ -52,7 +53,7 @@ class JobDialog(Adw.Dialog):
     """Acompanha uma operação do helper."""
 
     def __init__(self, win, title, method, signature, args, reboot, then):
-        super().__init__(title=title, content_width=640, content_height=420, can_close=False)
+        super().__init__(title=tr(title), content_width=640, content_height=420, can_close=False)
         self.win, self.reboot, self.then = win, reboot, then
         box = column()
         self.status = label("Aguardando autorização…", wrap=True)
@@ -68,13 +69,13 @@ class JobDialog(Adw.Dialog):
         win.backend.call(method, signature, args, self.on_progress, self.on_done)
 
     def on_progress(self, line: str) -> None:
-        self.status.set_label("Trabalhando…")
+        self.status.set_label(tr("Trabalhando…"))
         self.log.add(line)
 
     def on_done(self, result, error) -> None:
         self.set_can_close(True)
         self.spinner.set_visible(False)
-        self.status.set_label(f"Falhou: {error}" if error else result)
+        self.status.set_label(tr(f"Falhou: {error}" if error else result))
         self.status.add_css_class("warn-text" if error else "good-text")
         if not error and self.then:
             self.close()
@@ -82,26 +83,26 @@ class JobDialog(Adw.Dialog):
             return
         self.win.reload()
         if not error and self.reboot:
-            btn = Gtk.Button(label="Reiniciar agora")
+            btn = Gtk.Button(label=tr("Reiniciar agora"))
             btn.connect("clicked", lambda *_: self.win.confirm(
                 "Reiniciar o computador?", "Salve seu trabalho. Os serviços deste computador "
                 "ficam fora do ar durante a reinicialização.", "Reiniciar",
                 self.win.backend.reboot, True))
             self.buttons.append(btn)
-        close = Gtk.Button(label="Fechar")
+        close = Gtk.Button(label=tr("Fechar"))
         close.connect("clicked", lambda *_: self.close())
         self.buttons.append(close)
 
 
 def details_dialog(win, d) -> Adw.Dialog:
-    dlg = Adw.Dialog(title="Detalhes técnicos", content_width=620, content_height=620)
+    dlg = Adw.Dialog(title=tr("Detalhes técnicos"), content_width=620, content_height=620)
     page = Adw.PreferencesPage()
 
     def group(title, items):
-        g = Adw.PreferencesGroup(title=title)
+        g = Adw.PreferencesGroup(title=tr(title))
         for key, value in items:
             if value:
-                row = Adw.ActionRow(title=key, subtitle=GLib.markup_escape_text(value),
+                row = Adw.ActionRow(title=tr(key), subtitle=GLib.markup_escape_text(tr(value)),
                                     subtitle_selectable=True)
                 row.add_css_class("property")
                 g.add(row)
@@ -113,7 +114,7 @@ def details_dialog(win, d) -> Adw.Dialog:
                           *d.extra.items(), ("Modalias", d.modalias), ("Sysfs", d.sysfs)])
     protected = d.dev_class.startswith(v.PROTECTED_PCI) if d.bus == "pci" else d.dev_class == "09"
     if d.bus in ("pci", "usb") and not protected and (d.driver or d.disabled):
-        toggle = Gtk.Button(label="Reativar" if d.disabled else "Desativar", valign=Gtk.Align.CENTER,
+        toggle = Gtk.Button(label=tr("Reativar" if d.disabled else "Desativar"), valign=Gtk.Align.CENTER,
                             sensitive=win.state.helper)
 
         def switch(*_):
@@ -139,7 +140,7 @@ def details_dialog(win, d) -> Adw.Dialog:
             ("Versão", ", ".join(info.get("version", []))),
             ("Assinado por", ", ".join(info.get("signer", []))),
             ("Depende de", ", ".join(x for x in info.get("depends", []) if x))])
-        block = Gtk.Button(label="Bloquear módulo", valign=Gtk.Align.CENTER,
+        block = Gtk.Button(label=tr("Bloquear módulo"), valign=Gtk.Align.CENTER,
                            sensitive=win.state.helper)
         block.connect("clicked", lambda _b, m=m: win.confirm(
             f"Bloquear {m}?", "O kernel deixa de carregar este módulo sozinho. Os dispositivos que "
@@ -148,7 +149,7 @@ def details_dialog(win, d) -> Adw.Dialog:
                 f"Bloqueando {m}", "Blacklist", "(s)", (m,), True)), True))
         buttons = Gtk.Box(spacing=8)
         if info.get("parm"):
-            params = Gtk.Button(label="Parâmetros…", valign=Gtk.Align.CENTER)
+            params = Gtk.Button(label=tr("Parâmetros…"), valign=Gtk.Align.CENTER)
             params.connect("clicked", lambda _b, m=m: ParamsDialog(win, m).present(win))
             buttons.append(params)
         buttons.append(block)
@@ -172,11 +173,12 @@ class ParamsDialog(Adw.Dialog):
     """Parâmetros de um módulo do kernel."""
 
     def __init__(self, win, module: str):
-        super().__init__(title=f"Parâmetros de {module}", content_width=620, content_height=620)
+        super().__init__(title=tr(f"Parâmetros de {module}"), content_width=620, content_height=620)
         self.win, self.module, self.rows = win, module, {}
         page = Adw.PreferencesPage()
-        g = Adw.PreferencesGroup(description="Deixe vazio para usar o padrão do driver. Um valor errado "
-                                 "pode impedir o dispositivo de funcionar; o histórico desfaz.")
+        g = Adw.PreferencesGroup(description=tr(
+            "Deixe vazio para usar o padrão do driver. Um valor errado "
+            "pode impedir o dispositivo de funcionar; o histórico desfaz."))
         saved = configured_params(module)
         for name, kind, text in module_params(win.state.modinfo[module]):
             try:
@@ -185,11 +187,11 @@ class ParamsDialog(Adw.Dialog):
             except (OSError, UnicodeDecodeError):
                 now = ""
             title = f"{name} ({kind})" if kind else name
-            row = Adw.EntryRow(title=GLib.markup_escape_text(f"{title} · em uso: {now}" if now else title),
+            row = Adw.EntryRow(title=GLib.markup_escape_text(tr(f"{title} · em uso: {now}") if now else title),
                                text=saved.get(name, ""), tooltip_text=text)
             self.rows[name] = row
             g.add(row)
-        save = Gtk.Button(label="Salvar", valign=Gtk.Align.CENTER, sensitive=win.state.helper)
+        save = Gtk.Button(label=tr("Salvar"), valign=Gtk.Align.CENTER, sensitive=win.state.helper)
         save.add_css_class("suggested-action")
         save.connect("clicked", lambda *_: self.save())
         g.set_header_suffix(save)
@@ -204,7 +206,7 @@ class ParamsDialog(Adw.Dialog):
         values = self.values()
         bad = next((x for x in values if not v.ok(v.RE_PARAM, x)), None)
         if bad:
-            self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(f"Valor inválido: {bad}")))
+            self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(tr(f"Valor inválido: {bad}"))))
             return
         self.close()
         self.win.job(f"Salvando parâmetros de {self.module}", "SetModuleOptions", "(sas)",
@@ -215,19 +217,20 @@ class ImportDialog(Adw.Dialog):
     """Endereço, revisão, compilação de teste e instalação."""
 
     def __init__(self, win):
-        super().__init__(title="Importar do GitHub", content_width=680, content_height=620)
+        super().__init__(title=tr("Importar do GitHub"), content_width=680, content_height=620)
         self.win = win
         self.refs: list[tuple[str, str]] = []
         self.review = None
         self.built = False
         self.box = column()
-        g = Adw.PreferencesGroup(description="Aceita GitHub, GitLab e Codeberg. O código vira parte "
-                                 "do kernel, com acesso total ao computador: importe só de autores "
-                                 "em quem você confia.")
-        self.url = Adw.EntryRow(title="Endereço ou dono/repositório", show_apply_button=True)
+        g = Adw.PreferencesGroup(description=tr(
+            "Aceita GitHub, GitLab e Codeberg. O código vira parte "
+            "do kernel, com acesso total ao computador: importe só de autores "
+            "em quem você confia."))
+        self.url = Adw.EntryRow(title=tr("Endereço ou dono/repositório"), show_apply_button=True)
         self.url.connect("apply", lambda *_: self.on_refs())
         self.url.connect("entry-activated", lambda *_: self.on_refs())
-        self.ref = Adw.ComboRow(title="Versão", subtitle="Informe o endereço primeiro", sensitive=False)
+        self.ref = Adw.ComboRow(title=tr("Versão"), subtitle=tr("Informe o endereço primeiro"), sensitive=False)
         g.add(self.url)
         g.add(self.ref)
         self.box.append(g)
@@ -235,7 +238,7 @@ class ImportDialog(Adw.Dialog):
         self.info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
         self.log = LogView(260)
         self.log.set_visible(False)
-        self.next = Gtk.Button(label="Buscar versões", halign=Gtk.Align.END)
+        self.next = Gtk.Button(label=tr("Buscar versões"), halign=Gtk.Align.END)
         self.next.add_css_class("suggested-action")
         self.next.connect("clicked", lambda *_: self.step())
         self.step = self.on_refs
@@ -249,7 +252,7 @@ class ImportDialog(Adw.Dialog):
             self.status.remove_css_class(c)
         if style:
             self.status.add_css_class(style)
-        self.status.set_label(text)
+        self.status.set_label(tr(text))
         self.status.set_visible(bool(text))
 
     def go(self, text: str, fn, done) -> None:
@@ -285,8 +288,8 @@ class ImportDialog(Adw.Dialog):
                 self.say("O repositório está vazio.", "warn-text")
                 return
             self.refs = refs
-            self.ref.set_model(Gtk.StringList.new([f"{n} · {c[:7]}" for n, c in refs]))
-            self.ref.set_subtitle("O commit fica fixado na instalação")
+            self.ref.set_model(Gtk.StringList.new([f"{tr(n)} · {c[:7]}" for n, c in refs]))
+            self.ref.set_subtitle(tr("O commit fica fixado na instalação"))
             self.ref.set_sensitive(True)
             self.say("")
             self.set_step("Baixar e revisar", self.on_fetch)
@@ -300,7 +303,7 @@ class ImportDialog(Adw.Dialog):
             self.set_step("Baixar e revisar", self.on_fetch)
 
     def set_step(self, text: str, fn) -> None:
-        self.next.set_label(text)
+        self.next.set_label(tr(text))
         self.next.set_sensitive(True)
         self.step = fn
 
@@ -314,7 +317,7 @@ class ImportDialog(Adw.Dialog):
         self.review = r
         while child := self.info.get_first_child():
             self.info.remove(child)
-        g = Adw.PreferencesGroup(title="Revisão")
+        g = Adw.PreferencesGroup(title=tr("Revisão"))
         rows = [("Driver", f"{r.name} {r.version}"), ("Commit", r.commit),
                 ("Módulos", ", ".join(r.modules)), ("Licença", f"Código aberto · {r.license}" if r.license in ("GPL", "MIT", "BSD")
                  else r.license or "não informada"),
@@ -322,15 +325,15 @@ class ImportDialog(Adw.Dialog):
         if r.generated and not r.error:
             rows.append(("dkms.conf", "O repositório não tem um; será criado a partir do Makefile"))
         for title, value in rows:
-            row = Adw.ActionRow(title=title, subtitle=GLib.markup_escape_text(value),
+            row = Adw.ActionRow(title=tr(title), subtitle=GLib.markup_escape_text(tr(value)),
                                 subtitle_selectable=True)
             row.add_css_class("property")
             g.add(row)
         for text in r.warnings:
-            row = Adw.ActionRow(title=GLib.markup_escape_text(text))
+            row = Adw.ActionRow(title=GLib.markup_escape_text(tr(text)))
             row.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
             g.add(row)
-        view = Gtk.Button(label="Abrir o código", valign=Gtk.Align.CENTER)
+        view = Gtk.Button(label=tr("Abrir o código"), valign=Gtk.Align.CENTER)
         view.connect("clicked", lambda *_: Gtk.FileLauncher.new(
             Gio.File.new_for_path(r.path)).launch(self.win, None, None))
         g.set_header_suffix(view)
@@ -369,22 +372,22 @@ class ImportDialog(Adw.Dialog):
 
 class RepoDialog(Adw.Dialog):
     def __init__(self, win):
-        super().__init__(title="Adicionar repositório", content_width=560)
+        super().__init__(title=tr("Adicionar repositório"), content_width=560)
         self.win, self.key = win, ""
         box = column()
-        g = Adw.PreferencesGroup(description="Copie os dados da página oficial do fornecedor.")
+        g = Adw.PreferencesGroup(description=tr("Copie os dados da página oficial do fornecedor."))
         self.rows = {}
         for key, title in (("name", "Nome curto (ex.: fornecedor)"), ("uri", "Endereço https"),
                            ("suite", "Suite (ex.: trixie)"), ("components", "Componentes (ex.: main)")):
-            self.rows[key] = Adw.EntryRow(title=title)
+            self.rows[key] = Adw.EntryRow(title=tr(title))
             g.add(self.rows[key])
-        self.key_row = Adw.ActionRow(title="Chave de assinatura (.asc)", subtitle="Nenhum arquivo")
-        pick = Gtk.Button(label="Escolher…", valign=Gtk.Align.CENTER)
+        self.key_row = Adw.ActionRow(title=tr("Chave de assinatura (.asc)"), subtitle=tr("Nenhum arquivo"))
+        pick = Gtk.Button(label=tr("Escolher…"), valign=Gtk.Align.CENTER)
         pick.connect("clicked", self.on_pick)
         self.key_row.add_suffix(pick)
         g.add(self.key_row)
         self.status = label("", "warn-text", wrap=True)
-        ok = Gtk.Button(label="Adicionar", halign=Gtk.Align.END)
+        ok = Gtk.Button(label=tr("Adicionar"), halign=Gtk.Align.END)
         ok.add_css_class("suggested-action")
         ok.connect("clicked", self.on_ok)
         for w in (g, self.status, ok):
@@ -398,10 +401,10 @@ class RepoDialog(Adw.Dialog):
                 self.key = file.load_contents(None)[1].decode()
                 self.key_row.set_subtitle(GLib.markup_escape_text(file.get_basename()))
             except UnicodeDecodeError:
-                self.status.set_label("A chave precisa estar em formato texto (.asc).")
+                self.status.set_label(tr("A chave precisa estar em formato texto (.asc)."))
             except GLib.Error:
                 pass
-        Gtk.FileDialog(title="Chave de assinatura").open(self.win, None, done)
+        Gtk.FileDialog(title=tr("Chave de assinatura")).open(self.win, None, done)
 
     def on_ok(self, _btn) -> None:
         values = {k: r.get_text().strip() for k, r in self.rows.items()}
@@ -410,10 +413,10 @@ class RepoDialog(Adw.Dialog):
                   (v.RE_SUITE, "suite", "Informe a suite."))
         for regex, key, msg in checks:
             if not v.ok(regex, values[key]):
-                self.status.set_label(msg)
+                self.status.set_label(tr(msg))
                 return
         if not self.key:
-            self.status.set_label("Escolha a chave de assinatura do repositório.")
+            self.status.set_label(tr("Escolha a chave de assinatura do repositório."))
             return
         self.close()
         self.win.job(f"Adicionando {values['name']}", "AddRepository", "(sssss)",
@@ -422,7 +425,7 @@ class RepoDialog(Adw.Dialog):
 
 class MokDialog(Adw.Dialog):
     def __init__(self, win):
-        super().__init__(title="Configurar chave MOK", content_width=520)
+        super().__init__(title=tr("Configurar chave MOK"), content_width=520)
         self.win = win
         box = column()
         box.append(label(
@@ -432,13 +435,13 @@ class MokDialog(Adw.Dialog):
             "2. Reinicie. Na tela azul, escolha Enroll MOK, Continue e Yes.\n"
             "3. Digite a mesma senha e reinicie de novo.", wrap=True))
         g = Adw.PreferencesGroup()
-        self.one = Adw.PasswordEntryRow(title="Senha temporária (8 ou mais caracteres)")
-        self.two = Adw.PasswordEntryRow(title="Repita a senha")
+        self.one = Adw.PasswordEntryRow(title=tr("Senha temporária (8 ou mais caracteres)"))
+        self.two = Adw.PasswordEntryRow(title=tr("Repita a senha"))
         g.add(self.one)
         g.add(self.two)
         self.status = label("Use só letras sem acento e números: a tela azul usa o teclado americano.",
                             "small", wrap=True)
-        ok = Gtk.Button(label="Criar e agendar", halign=Gtk.Align.END, sensitive=win.state.helper)
+        ok = Gtk.Button(label=tr("Criar e agendar"), halign=Gtk.Align.END, sensitive=win.state.helper)
         ok.add_css_class("suggested-action")
         ok.connect("clicked", self.on_ok)
         for w in (g, self.status, ok):
@@ -448,9 +451,9 @@ class MokDialog(Adw.Dialog):
     def on_ok(self, _btn) -> None:
         pw = self.one.get_text()
         if pw != self.two.get_text():
-            self.status.set_label("As senhas não são iguais.")
+            self.status.set_label(tr("As senhas não são iguais."))
         elif not (8 <= len(pw) <= 64 and pw.isascii() and pw.isalnum()):
-            self.status.set_label("Use de 8 a 64 letras sem acento e números.")
+            self.status.set_label(tr("Use de 8 a 64 letras sem acento e números."))
         else:
             self.close()
             self.win.job("Registrando a chave MOK", "SetupMok", "(s)", (pw,), True)

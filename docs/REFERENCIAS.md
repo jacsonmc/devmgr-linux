@@ -1,3 +1,5 @@
+[English](en/REFERENCES.md) · **Português**
+
 # Base, componentes e créditos
 
 ## Base do projeto

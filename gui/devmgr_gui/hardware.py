@@ -13,7 +13,8 @@ SYS_PCI = "/sys/bus/pci/devices"
 SYS_USB = "/sys/bus/usb/devices"
 DISABLED = "devmgr-desativado"      # driver_override que nenhum driver atende
 # No Debian, /usr/sbin fica fora do PATH de usuários comuns.
-SBIN_ENV = {**os.environ, "PATH": "/usr/sbin:/sbin:/usr/bin:/bin", "LC_ALL": "C.UTF-8"}
+SBIN_ENV = {**os.environ, "PATH": "/usr/sbin:/sbin:/usr/bin:/bin", "LC_ALL": "C.UTF-8",
+            "LANGUAGE": "C"}
 
 CATEGORIES = ("Vídeo", "Rede", "Áudio", "Armazenamento", "USB", "Outros")
 PCI_CATEGORY = {"01": "Armazenamento", "02": "Rede", "03": "Vídeo", "04": "Áudio", "0d": "Rede"}
@@ -119,7 +120,7 @@ def list_pci() -> list[Device]:
             disabled=_read(f"{base}/driver_override") == DISABLED,
             extra={k: x for k, x in {
                 "Classe": meta.get("Class", ""), "Fabricante da placa": meta.get("SVendor", ""),
-                "Revisão": meta.get("Rev", ""),
+                "Revisão do chip": meta.get("Rev", ""),
                 "IRQ": _read(f"{base}/irq").replace("0", "") and _read(f"{base}/irq"),
                 "Grupo IOMMU": _link(f"{base}/iommu_group") or ""}.items() if x}))
     return devices

@@ -10,6 +10,7 @@ import sys
 from gi.repository import Gio, GLib
 
 from .hardware import SBIN_ENV
+from .i18n import tr
 
 CONFIG = os.path.join(GLib.get_user_config_dir(), "devmgr")
 AUTOSTART = os.path.join(GLib.get_user_config_dir(), "autostart", "org.devmgr.Watch.desktop")
@@ -99,7 +100,7 @@ def set_autostart(enabled: bool) -> None:
         return
     os.makedirs(os.path.dirname(AUTOSTART), exist_ok=True)
     with open(AUTOSTART, "w") as f:
-        f.write("[Desktop Entry]\nType=Application\nName=Avisos de hardware\n"
+        f.write(f"[Desktop Entry]\nType=Application\nName={tr('Avisos de hardware')}\n"
                 "Exec=devmgr --watch\nIcon=org.devmgr.Gui\nX-GNOME-Autostart-enabled=true\n")
 
 
@@ -149,8 +150,8 @@ class Watcher(Gio.Application):
             save_list("avisados.json", [*told, *(x.key for x in fresh)])
 
     def notify(self, key: str, title: str, body: str) -> None:
-        n = Gio.Notification.new(title)
-        n.set_body(body)
+        n = Gio.Notification.new(tr(title))
+        n.set_body(tr(body))
         n.set_icon(Gio.ThemedIcon.new("org.devmgr.Gui"))
         n.set_default_action("app.open")
         self.send_notification(key, n)

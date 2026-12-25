@@ -49,7 +49,8 @@ cat > "$R/DEBIAN/postinst" <<'EOF'
 set -e
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload || true
-    systemctl stop devmgr-helper.service || true
+    # Na atualização feita pelo próprio helper, ele termina sozinho depois de responder.
+    [ -e /run/devmgr-self-update ] || systemctl stop devmgr-helper.service || true
     systemctl reload dbus.service || true
 fi
 EOF
@@ -65,7 +66,7 @@ chmod 755 "$R/DEBIAN/postinst" "$R/DEBIAN/postrm"
 # --- interface
 R=build/devmgr
 install -d "$R/usr/share/devmgr/devmgr_gui"
-install -m644 gui/devmgr_gui/*.py gui/devmgr_gui/*.css "$R/usr/share/devmgr/devmgr_gui/"
+install -m644 gui/devmgr_gui/*.py gui/devmgr_gui/*.css gui/devmgr_gui/*.json "$R/usr/share/devmgr/devmgr_gui/"
 install -Dm644 data/org.devmgr.Gui.desktop   "$R/usr/share/applications/org.devmgr.Gui.desktop"
 install -Dm644 packaging/appimage/devmgr.svg "$R/usr/share/icons/hicolor/scalable/apps/org.devmgr.Gui.svg"
 install -d "$R/usr/bin"

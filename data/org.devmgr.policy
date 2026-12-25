@@ -8,8 +8,10 @@
   <action id="org.devmgr.bind-driver">
     <description>Change the driver of a device</description>
     <description xml:lang="pt_BR">Trocar o driver de um dispositivo</description>
+    <description xml:lang="es">Cambiar el controlador de un dispositivo</description>
     <message>Authentication is required to change a device driver</message>
     <message xml:lang="pt_BR">É preciso autenticar para trocar o driver do dispositivo</message>
+    <message xml:lang="es">Se requiere autenticación para cambiar el controlador del dispositivo</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -20,8 +22,10 @@
   <action id="org.devmgr.blacklist">
     <description>Block a kernel module</description>
     <description xml:lang="pt_BR">Bloquear um módulo do kernel</description>
+    <description xml:lang="es">Bloquear un módulo del kernel</description>
     <message>Authentication is required to block a kernel module</message>
     <message xml:lang="pt_BR">É preciso autenticar para bloquear um módulo do kernel</message>
+    <message xml:lang="es">Se requiere autenticación para bloquear un módulo del kernel</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -32,8 +36,10 @@
   <action id="org.devmgr.device-state">
     <description>Turn a device on or off</description>
     <description xml:lang="pt_BR">Ativar ou desativar um dispositivo</description>
+    <description xml:lang="es">Activar o desactivar un dispositivo</description>
     <message>Authentication is required to turn a device on or off</message>
     <message xml:lang="pt_BR">É preciso autenticar para ativar ou desativar um dispositivo</message>
+    <message xml:lang="es">Se requiere autenticación para activar o desactivar un dispositivo</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -44,8 +50,10 @@
   <action id="org.devmgr.module-options">
     <description>Change driver parameters</description>
     <description xml:lang="pt_BR">Mudar os parâmetros de um driver</description>
+    <description xml:lang="es">Cambiar los parámetros de un controlador</description>
     <message>Authentication is required to change driver parameters</message>
     <message xml:lang="pt_BR">É preciso autenticar para mudar os parâmetros de um driver</message>
+    <message xml:lang="es">Se requiere autenticación para cambiar los parámetros de un controlador</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -56,8 +64,10 @@
   <action id="org.devmgr.packages">
     <description>Install or remove driver packages</description>
     <description xml:lang="pt_BR">Instalar ou remover pacotes de driver</description>
+    <description xml:lang="es">Instalar o quitar paquetes de controladores</description>
     <message>Authentication is required to install or remove driver packages</message>
     <message xml:lang="pt_BR">É preciso autenticar para instalar ou remover pacotes de driver</message>
+    <message xml:lang="es">Se requiere autenticación para instalar o quitar paquetes de controladores</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -68,8 +78,10 @@
   <action id="org.devmgr.repositories">
     <description>Change software repositories</description>
     <description xml:lang="pt_BR">Alterar os repositórios de software</description>
+    <description xml:lang="es">Modificar los repositorios de software</description>
     <message>Authentication is required to change the software repositories</message>
     <message xml:lang="pt_BR">É preciso autenticar para alterar os repositórios de software</message>
+    <message xml:lang="es">Se requiere autenticación para modificar los repositorios de software</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -80,8 +92,10 @@
   <action id="org.devmgr.install-dkms">
     <description>Build and install a driver from source</description>
     <description xml:lang="pt_BR">Compilar e instalar um driver a partir do código-fonte</description>
+    <description xml:lang="es">Compilar e instalar un controlador desde el código fuente</description>
     <message>Authentication is required to install code into the kernel</message>
     <message xml:lang="pt_BR">É preciso autenticar para instalar código no kernel</message>
+    <message xml:lang="es">Se requiere autenticación para instalar código en el kernel</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -92,8 +106,10 @@
   <action id="org.devmgr.mok">
     <description>Enroll the driver signing key (MOK)</description>
     <description xml:lang="pt_BR">Registrar a chave de assinatura de drivers (MOK)</description>
+    <description xml:lang="es">Registrar la clave de firma de controladores (MOK)</description>
     <message>Authentication is required to enroll the driver signing key</message>
     <message xml:lang="pt_BR">É preciso autenticar para registrar a chave de assinatura de drivers</message>
+    <message xml:lang="es">Se requiere autenticación para registrar la clave de firma de controladores</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -104,8 +120,24 @@
   <action id="org.devmgr.undo">
     <description>Undo a driver change</description>
     <description xml:lang="pt_BR">Desfazer uma alteração de driver</description>
+    <description xml:lang="es">Deshacer un cambio de controlador</description>
     <message>Authentication is required to undo a driver change</message>
     <message xml:lang="pt_BR">É preciso autenticar para desfazer uma alteração de driver</message>
+    <message xml:lang="es">Se requiere autenticación para deshacer un cambio de controlador</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.devmgr.self-update">
+    <description>Update Device Manager</description>
+    <description xml:lang="pt_BR">Atualizar o Gerenciador de Dispositivos</description>
+    <description xml:lang="es">Actualizar el Administrador de dispositivos</description>
+    <message>Authentication is required to update Device Manager</message>
+    <message xml:lang="pt_BR">É preciso autenticar para atualizar o Gerenciador de Dispositivos</message>
+    <message xml:lang="es">Se requiere autenticación para actualizar el Administrador de dispositivos</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

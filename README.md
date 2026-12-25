@@ -1,151 +1,133 @@
-# devmgr: Gerenciador de Dispositivos e Drivers para Debian 13
+# devmgr: Device and Driver Manager for Debian 13
 
-Aplicativo gráfico que mostra o hardware instalado e deixa escolher o driver de cada
-dispositivo: módulos do kernel, pacotes do Debian, repositórios extras ou código-fonte do
-GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem ser desfeitas
-(exceto o registro da chave MOK e a gravação de firmware).
+**English** · [Português](README.pt-BR.md)
 
-![Janela principal (modo de demonstração)](telas/01-dispositivos.png)
+A graphical application that shows the installed hardware and lets you choose the driver for
+each device: kernel modules, Debian packages, extra repositories or source code from GitHub,
+GitLab and Codeberg. Changes are kept in a history and can be undone from it (except MOK key
+enrollment and firmware flashing).
 
-> **Estado:** versão 0.3.1, inicial. Os testes de desenvolvimento foram feitos em máquina
-> virtual e contêineres. O programa altera drivers como root: tenha backup e use por sua
-> conta e risco.
+![Main window (demo mode)](telas/en/01-devices.png)
 
-## Documentação
+> **Status:** version 0.4.0, early. Development testing was done in virtual machines and
+> containers. The program changes drivers as root: keep a backup and use it at your own risk.
 
-| Documento | Conteúdo |
+## Documentation
+
+| Document | Contents |
 |---|---|
-| [Instalação](docs/INSTALACAO.md) | requisitos, pacotes prontos, compilação e remoção |
-| [Guia de uso](docs/GUIA-DE-USO.md) | cada tela do programa, com capturas |
-| [Arquitetura](docs/ARQUITETURA.md) | diagramas de funcionamento e segurança |
-| [Referências](docs/REFERENCIAS.md) | base do projeto, componentes e créditos |
-| [Pacotes para baixar](https://github.com/jacsonmc/devmgr-linux/releases/latest) | arquivos `.deb` e somas SHA-256 |
+| [Installation](docs/en/INSTALL.md) | requirements, packages, building, updating, removal |
+| [User guide](docs/en/USER-GUIDE.md) | every screen, with screenshots |
+| [Architecture](docs/en/ARCHITECTURE.md) | how it works and security, with diagrams |
+| [References](docs/en/REFERENCES.md) | project base, components and credits |
+| [Downloads](https://github.com/jacsonmc/devmgr-linux/releases/latest) | `.deb` files and SHA-256 sums |
 
-## Instalar
+## Install
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.3.1_all.deb ./build/devmgr_0.3.1_all.deb
+sudo apt install ./build/devmgr-helper_0.4.0_all.deb ./build/devmgr_0.4.0_all.deb
 ```
 
-Abra **Gerenciador de Dispositivos** no menu, ou rode `devmgr`. Para conhecer a janela
-com um hardware fictício, sem alterar nada, rode `devmgr --demo`.
+Open **Device Manager** from the menu, or run `devmgr`. To explore the window with fictitious
+hardware, changing nothing, run `devmgr --demo`.
 
-Para compilar drivers, instale também `build-essential`, `linux-headers-amd64` e
-`bubblewrap`. Para remover tudo: desfaça as alterações pelo histórico e rode
+To build drivers, also install `build-essential`, `linux-headers-amd64` and `bubblewrap`.
+To remove everything: undo your changes from the history, then run
 `sudo apt purge devmgr devmgr-helper`.
 
-## Drivers, licenças e versões
+## Languages
 
-Cada cartão mostra a licença: **Código aberto**, **Proprietário** ou **Misto** (parte
-aberta, parte só em binário). Módulos do kernel usam a licença que eles mesmos declaram.
-O menu **Versão** lista o que dá para instalar.
+The interface is available in **Portuguese**, **English** and **Spanish**. In **Preferences**,
+in the menu, pick a language or leave it on **Automatic** to follow the system (other system
+languages fall back to English). The change applies when the application reopens. All
+translations live in one file, [`translations.json`](gui/devmgr_gui/translations.json).
 
-| Vídeo | Opção | Licença | De onde vêm as versões |
+## Updates
+
+When it opens, the application checks the
+[releases published on GitHub](https://github.com/jacsonmc/devmgr-linux/releases) and tells
+you when there is a new one. You can turn this off in **Preferences**; **Check for updates**,
+in the menu, checks on demand. When you confirm, the root service downloads both packages from
+this repository, verifies their SHA-256 sums and contents, and installs them after asking for
+your password. Only newer versions are accepted.
+
+> The packages are not signed. The checksum protects against a corrupted download, but not
+> against someone who controls the GitHub account: updating means trusting this repository.
+
+In-app updating exists from 0.4.0 on. If you have 0.3.1, install 0.4.0
+[by hand](docs/en/INSTALL.md) once.
+
+## Drivers, licenses and versions
+
+Each card shows the license: **Open source**, **Proprietary** or **Mixed** (partly open, partly
+binary only). The **Version** menu lists what can be installed.
+
+| Video | Option | License | Where versions come from |
 |---|---|---|---|
-| Intel | i915 e xe (kernel) | aberto | kernel estável ou backports |
-| Intel | Intel Media e i965 (aceleração de vídeo) | aberto | Debian |
-| Intel | as variantes "completo" dos dois | misto | Debian, `non-free` |
-| AMD | amdgpu e radeon (kernel) | aberto | kernel estável ou backports |
-| AMD | amdgpu-dkms | aberto | repositório da AMD, 6 versões |
-| Intel, AMD, nouveau | Mesa (OpenGL e Vulkan) | aberto | estável ou backports |
-| NVIDIA | nouveau (kernel) | aberto | kernel estável ou backports |
-| NVIDIA | nvidia | proprietário | Debian (550 e 535) e NVIDIA (590, 595, 610) |
-| NVIDIA | nvidia-open | misto | NVIDIA (590 a 620) |
-| Todos | firmware | proprietário | estável ou backports |
+| Intel | i915 and xe (kernel) | open | stable kernel or backports |
+| Intel | Intel Media and i965 (video acceleration) | open | Debian |
+| Intel | the "full" variants of both | mixed | Debian, `non-free` |
+| AMD | amdgpu and radeon (kernel) | open | stable kernel or backports |
+| AMD | amdgpu-dkms | open | AMD repository, 6 versions |
+| Intel, AMD, nouveau | Mesa (OpenGL and Vulkan) | open | stable or backports |
+| NVIDIA | nouveau (kernel) | open | stable kernel or backports |
+| NVIDIA | nvidia | proprietary | Debian (550 and 535) and NVIDIA (590, 595, 610) |
+| NVIDIA | nvidia-open | mixed | NVIDIA (590 to 620) |
+| All | firmware | proprietary | stable or backports |
 
-- **AMD não tem driver de vídeo proprietário atual.** A parte fechada é o firmware.
-- O amdgpu-dkms é grande: a compilação levou de 16 a 19 minutos nos testes e precisa de uns
-  2 GB de memória livre. As versões oferecidas (31.20 a 31.70.1) foram compiladas no kernel
-  6.12.122; as anteriores não compilam nele. Se um kernel novo recusar o driver, a versão
-  anterior dos pacotes volta sozinha.
-- O `nvidia-open-kernel-dkms` 550 do Debian 13 não é oferecido: as duas versões publicadas não
-  compilam no kernel 6.12.122. Uma versão corrigida pelo Debian volta a aparecer sozinha.
-- **Os drivers do kernel mudam de versão junto com o kernel inteiro.** O kernel anterior
-  continua no menu de inicialização.
-- **backports e os repositórios da NVIDIA e da AMD** só são ativados com a sua confirmação
-  e têm prioridade baixa: não atualizam nada sozinhos. Ao escolher uma série da NVIDIA,
-  as atualizações do sistema ficam nela.
-- A troca entre i915 e xe só aparece nas placas que os dois módulos dizem atender; em
-  várias delas o xe é experimental.
+- **AMD has no current proprietary video driver.** The closed part is the firmware.
+- amdgpu-dkms is large: building it took 16 to 19 minutes in testing and needs about 2 GB of
+  free memory. The versions offered (31.20 to 31.70.1) were built on kernel 6.12.122.
+- Debian 13's `nvidia-open-kernel-dkms` 550 is not offered: the published versions do not build
+  on kernel 6.12.122.
+- **In-kernel drivers change version together with the whole kernel.** The previous kernel
+  stays in the boot menu.
+- **backports and the NVIDIA and AMD repositories** are only enabled with your confirmation and
+  have low priority: they update nothing by themselves.
 
-## O que dá para administrar
+## What it manages
 
-A lista traz dispositivos PCI e USB, discos, monitores, teclado, touchpad e tela internos,
-bateria, TPM, Thunderbolt, SDIO, processador, memória e placa-mãe.
+PCI and USB devices, disks, monitors, internal keyboard, touchpad and screen, battery, TPM,
+Thunderbolt, SDIO, processor, memory and motherboard.
 
-| Parte | O que dá para fazer |
+| Part | What you can do |
 |---|---|
-| Driver do kernel | trocar (PCI e USB), mudar de versão, bloquear, ajustar parâmetros |
-| Firmware carregado pelo kernel | instalar e escolher a versão, para o que cada módulo declara usar |
-| Programas de apoio | instalar e escolher a versão: Bluetooth, som, impressora, scanner, digital, cartão, modem, energia e outros |
-| Firmware gravado no aparelho | atualizar ou voltar versão de BIOS, SSD e docks pelo fwupd, quando o fabricante publica no LVFS |
-| Dispositivo PCI ou USB | desativar e reativar, em **Detalhes técnicos** |
+| Kernel driver | change (PCI and USB), change version, block, set parameters |
+| Firmware loaded by the kernel | install it and choose the version |
+| Support programs | install and choose the version: Bluetooth, sound, printer, scanner, fingerprint, card, modem, power and others |
+| Firmware flashed on the device | update or downgrade BIOS, SSD and docks through fwupd, when the vendor publishes on LVFS |
+| PCI or USB device | disable and re-enable, under **Technical details** |
 
-- Vídeo, discos em uso, hubs USB e partes básicas da placa-mãe não podem ser desativados.
-- Gravar firmware em um aparelho **não pode ser desfeito pelo histórico**, e uma falha no
-  meio pode inutilizá-lo.
-- Impressoras e scanners de rede não aparecem na lista.
+- Video, disks in use, USB hubs and core motherboard parts cannot be disabled.
+- Flashing firmware **cannot be undone from the history**, and a failure midway can brick the device.
+- Network printers and scanners are not listed.
 
-## Detecção automática e sugestões
+The **Suggestions** page compares the hardware with the system (missing drivers or firmware,
+missing microcode, unbuilt DKMS modules, pending restart and more). Nothing changes without
+your confirmation.
 
-Com a janela aberta, conectar ou retirar um dispositivo atualiza a lista sozinho. No menu,
-**Avisar quando o hardware mudar** liga um aviso que funciona com a janela fechada, a
-partir do próximo login (vem desligado).
+## How it works
 
-A página **Sugestões** compara o hardware com o sistema. Nada muda sem a sua confirmação, e
-cada sugestão pode ser ignorada. Ela procura:
-
-- dispositivo sem driver, ou com o driver bloqueado por este aplicativo
-- firmware que o kernel pediu e não achou, e o pacote que o traz
-- firmware instalado que não recebe atualização, ou com versão nova no Debian 13
-- processador sem microcódigo
-- driver DKMS não compilado para o kernel em uso, falta de headers ou de chave MOK
-- vídeo sem Mesa, sem aceleração de vídeo Intel, ou preso no modo básico (`nomodeset`)
-- aparelho sem o programa de que precisa, e firmware novo publicado pelo fabricante
-- driver da NVIDIA disponível para uma placa que usa o nouveau
-- reinicialização pendente, Wi-Fi ou Bluetooth desligado, disco USB em porta lenta e SSD
-  NVMe com menos pistas PCIe que o máximo
-
-## Como funciona
-
-| Parte | Roda como | Função |
+| Part | Runs as | Role |
 |---|---|---|
-| `gui/` | usuário comum | janela GTK4/libadwaita, detecção, revisão e compilação de teste |
-| `helper/` e `core/devmgr_core/ops.py` | root, sob demanda | aplica as alterações, com senha pelo Polkit |
-| `core/` | ambos | validação, catálogo de pacotes |
+| `gui/` | regular user | GTK4/libadwaita window, detection, review and test build |
+| `helper/` and `core/devmgr_core/ops.py` | root, on demand | applies changes, with a Polkit password prompt |
+| `core/` | both | validation, package catalog, update |
 
-- **Troca de driver:** é imediata em PCI e USB. Se o driver novo recusar o dispositivo,
-  o anterior volta. Em PCI a escolha vale também após reiniciar; em USB vale até
-  reconectar. No vídeo, a troca espera a próxima inicialização.
-- **Discos em uso:** o helper recusa trocar ou bloquear o driver de um disco montado.
-- **Pacotes:** a janela mostra a lista exata do APT, e o helper recusa se ela mudar.
-- **Importação:** o commit fica fixado. A compilação de teste roda sem rede, sem a pasta
-  pessoal e sem privilégios. A instalação baixa de novo o mesmo commit, e o DKMS
-  compila como root, sem rede. **Leia o código antes: um módulo tem acesso total ao
-  computador.** Submódulos do Git não são baixados.
-- **Secure Boot:** a janela cria e agenda a chave MOK. O registro termina na tela azul
-  do próximo boot, em *Enroll MOK*.
+State is kept in `/var/lib/devmgr`. Files created in `/etc` have `devmgr` in their name.
+**Read imported code before installing it: a kernel module has full access to the computer.**
 
-O estado fica em `/var/lib/devmgr`. Os arquivos criados em `/etc` têm `devmgr` no nome.
-
-## Desenvolver
+## Develop
 
 ```sh
 python3 -m pytest tests
 PYTHONPATH=core:gui python3 -m devmgr_gui --demo
 sh packaging/build-deb.sh
-sh packaging/build-appimage.sh      # opcional; requer o appimagetool
 ```
 
-## Limites conhecidos
+New texts in the code need an entry in `translations.json`; a test fails otherwise.
 
-- Drivers de fora do kernel: o catálogo cobre vídeo Intel, AMD e NVIDIA, rede Broadcom e
-  Realtek e aparelhos Razer. Outros drivers chegam por repositório ou importação.
-- Um repositório sem `dkms.conf` só é aceito se tiver um Makefile de módulo na raiz.
-- As sugestões vêm de regras fixas. Elas não medem desempenho, temperatura nem a saúde
-  dos discos, e "Nenhuma sugestão" não garante que o hardware esteja perfeito.
+## License
 
-## Licença
-
-[GNU LGPL 2.1](LICENSE) (`LGPL-2.1-only`). As chaves públicas em `data/keys/` pertencem
-aos fabricantes; veja [Referências](docs/REFERENCIAS.md).
+[GNU LGPL 2.1](LICENSE) (`LGPL-2.1-only`). The public keys in `data/keys/` belong to their
+vendors; see [References](docs/en/REFERENCES.md).

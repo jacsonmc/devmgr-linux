@@ -12,14 +12,15 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from devmgr_core import __version__, catalog, licenses, vendor as vd  # noqa: E402
+from devmgr_core import __version__, catalog, licenses, update, vendor as vd  # noqa: E402
 
-from . import advice, fwupd, watch         # noqa: E402
+from . import advice, fwupd, i18n, watch   # noqa: E402
 from . import options as opt         # noqa: E402
 from .backend import RUN, Backend, State  # noqa: E402
 from .dialogs import (ImportDialog, JobDialog, MokDialog, RepoDialog,  # noqa: E402
                       details_dialog, label)
 from .hardware import CATEGORIES, Device  # noqa: E402
+from .i18n import tr                       # noqa: E402
 
 ICONS = {"Vídeo": ("video-display-symbolic", "icon-video"),
          "Rede": ("network-wired-symbolic", "icon-net"),
@@ -35,7 +36,7 @@ def when(ts: int) -> str:
     t, now = time.localtime(ts), time.localtime()
     clock = time.strftime("%H:%M", t)
     if t[:3] == now[:3]:
-        return f"hoje, {clock}"
+        return tr(f"hoje, {clock}")
     return time.strftime("%d/%m/%Y, ", t) + clock
 
 
@@ -55,7 +56,7 @@ def icon_for(d: Device) -> tuple[str, str]:
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app, backend, page: str = "Todos"):
-        super().__init__(application=app, title="Gerenciador de Dispositivos")
+        super().__init__(application=app, title=tr("Gerenciador de Dispositivos"))
         self.set_default_size(1320, 840)
         self.set_size_request(760, 480)
         self.backend = backend
@@ -70,25 +71,29 @@ class MainWindow(Adw.ApplicationWindow):
         self.ignored = set(watch.load_list("ignorados.json"))
 
         header = Adw.HeaderBar()
-        self.refresh = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text="Atualizar")
+        self.refresh = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=tr("Atualizar"))
         self.refresh.connect("clicked", lambda *_: self.reload())
-        self.search = Gtk.SearchEntry(placeholder_text="Buscar dispositivo, ID ou driver…",
+        self.search = Gtk.SearchEntry(placeholder_text=tr("Buscar dispositivo, ID ou driver…"),
                                       width_request=300)
         self.search.connect("search-changed", self.on_search)
         header.pack_start(self.refresh)
         header.pack_start(self.search)
         menu = Gio.Menu()
-        menu.append("Avisar quando o hardware mudar", "win.watch")
-        menu.append("Exportar relatório de hardware…", "win.export")
-        menu.append("Sobre", "win.about")
+        menu.append(tr("Avisar quando o hardware mudar"), "win.watch")
+        menu.append(tr("Exportar relatório de hardware…"), "win.export")
+        menu.append(tr("Verificar atualizações"), "win.update")
+        menu.append(tr("Preferências"), "win.preferences")
+        menu.append(tr("Sobre"), "win.about")
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu,
-                                       tooltip_text="Menu"))
-        content = Adw.ButtonContent(icon_name="folder-download-symbolic", label="Importar do GitHub")
+                                       tooltip_text=tr("Menu")))
+        content = Adw.ButtonContent(icon_name="folder-download-symbolic", label=tr("Importar do GitHub"))
         self.import_btn = Gtk.Button(child=content)
         self.import_btn.add_css_class("raised")
         self.import_btn.connect("clicked", lambda *_: ImportDialog(self).present(self))
         header.pack_end(self.import_btn)
-        for name, fn in (("about", self.on_about), ("export", self.on_export)):
+        for name, fn in (("about", self.on_about), ("export", self.on_export),
+                         ("preferences", self.on_preferences),
+                         ("update", lambda *_: self.check_update(manual=True))):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", fn)
             self.add_action(action)
@@ -115,7 +120,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.scroller = Gtk.ScrolledWindow(
             child=Adw.Clamp(maximum_size=1080, tightening_threshold=1000, child=self.body), vexpand=True, hexpand=True,
             hscrollbar_policy=Gtk.PolicyType.NEVER)
-        spinner = Adw.StatusPage(title="Lendo o hardware…")
+        spinner = Adw.StatusPage(title=tr("Lendo o hardware…"))
         spinner.set_child(Adw.Spinner(width_request=36, height_request=36))
         self.stack = Gtk.Stack(hexpand=True)
         self.stack.add_named(spinner, "loading")
@@ -129,7 +134,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         # barra inferior
         self.last = label("", ellipsize=Pango.EllipsizeMode.END, hexpand=True, use_markup=True)
-        self.undo_btn = Gtk.Button(label="Desfazer", visible=False)
+        self.undo_btn = Gtk.Button(label=tr("Desfazer"), visible=False)
         self.undo_btn.connect("clicked", lambda *_: self.on_undo(self.state.last_change))
         bar = Gtk.Box(spacing=12)
         bar.add_css_class("status-bar")
@@ -146,11 +151,13 @@ class MainWindow(Adw.ApplicationWindow):
         # Conectar ou retirar um dispositivo atualiza a janela sozinho.
         self.monitor = None if backend.demo else watch.HardwareMonitor(self.reload)
         self.connect("close-request", lambda *_: self.monitor and self.monitor.stop())
+        if not backend.demo and i18n.load_settings()["check_updates"]:
+            self.check_update(manual=False)
 
     # ------------------------------------------------------------- estado
 
     def toast(self, msg: str) -> None:
-        self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(msg), timeout=6))
+        self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(tr(msg)), timeout=6))
 
     def reload(self) -> None:
         if self.loading:
@@ -194,9 +201,9 @@ class MainWindow(Adw.ApplicationWindow):
         for d in added[:2]:
             tip = next((x for x in self.tips() if x.address == d.address), None)
             text = f"driver {d.driver}" if d.driver else "sem driver"
-            toast = Adw.Toast(title=GLib.markup_escape_text(f"Conectado: {d.name} · {text}"), timeout=8)
+            toast = Adw.Toast(title=GLib.markup_escape_text(tr(f"Conectado: {d.name} · {text}")), timeout=8)
             if tip:
-                toast.set_button_label("Ver sugestão")
+                toast.set_button_label(tr("Ver sugestão"))
                 toast.connect("button-clicked", lambda *_: self.go(ADVICE))
             self.toasts.add_toast(toast)
         if gone and not added:
@@ -224,12 +231,12 @@ class MainWindow(Adw.ApplicationWindow):
         self.render_body()
         s = self.state
         helper = "demonstração" if self.backend.demo else "conectado" if s.helper else "não instalado"
-        self.footer.set_label(f"{s.system}\nHelper: {helper}")
+        self.footer.set_label(f"{s.system}\nHelper: {tr(helper)}")
         entry = s.last_change
         self.undo_btn.set_visible(bool(entry and entry.get("undo") is not None))
         self.last.set_markup(
-            f"Última alteração: <b>{GLib.markup_escape_text(entry['summary'])}</b> · "
-            f"{when(entry['time'])}" if entry else "Nenhuma alteração feita por este aplicativo")
+            f"{tr('Última alteração:')} <b>{GLib.markup_escape_text(tr(entry['summary']))}</b> · "
+            f"{when(entry['time'])}" if entry else tr("Nenhuma alteração feita por este aplicativo"))
 
     def render_nav(self) -> None:
         self.nav.remove_all()
@@ -277,9 +284,9 @@ class MainWindow(Adw.ApplicationWindow):
         box = Gtk.Box(spacing=16)
         box.add_css_class("mok-banner")
         box.append(Gtk.Image(icon_name="dialog-warning-symbolic"))
-        box.append(label(f"<b>{title}</b> {text}", use_markup=True, wrap=True, hexpand=True))
+        box.append(label(f"<b>{tr(title)}</b> {tr(text)}", use_markup=True, wrap=True, hexpand=True))
         if button:
-            btn = Gtk.Button(label=button, valign=Gtk.Align.CENTER)
+            btn = Gtk.Button(label=tr(button), valign=Gtk.Align.CENTER)
             btn.connect("clicked", lambda *_: on_click())
             box.append(btn)
         self.body.append(box)
@@ -311,18 +318,19 @@ class MainWindow(Adw.ApplicationWindow):
         problems = sum(x.level == advice.PROBLEM for x in self.tips())
         # Um aviso por vez: com o do Secure Boot, o número na barra lateral basta.
         if problems and not mok and self.page == "Todos" and not self.search.get_text():
-            self.banner(f"{problems} problema{'s' * (problems > 1)} de hardware com sugestão.",
+            self.banner(f"{problems} problemas de hardware com sugestão." if problems > 1
+                        else f"{problems} problema de hardware com sugestão.",
                         "", "Ver sugestões", lambda: self.go(ADVICE))
         devices = self.visible_devices()
         if not devices:
             self.body.append(Adw.StatusPage(icon_name="edit-find-symbolic",
-                                            title="Nenhum dispositivo encontrado"))
+                                            title=tr("Nenhum dispositivo encontrado")))
             return
         for category in CATEGORIES:
             group = [d for d in devices if d.category == category]
             if not group:
                 continue
-            self.body.append(label(category.upper(), "section-title", margin_top=6))
+            self.body.append(label(tr(category).upper(), "section-title", margin_top=6))
             listbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             listbox.add_css_class("card")
             for i, d in enumerate(group):
@@ -350,7 +358,7 @@ class MainWindow(Adw.ApplicationWindow):
         arrow = Gtk.Image(icon_name="pan-down-symbolic")
         head = Gtk.Box(spacing=16)
         warn = Gtk.Image(icon_name="dialog-information-symbolic", visible=bool(tips),
-                         tooltip_text="\n".join(x.title for x in tips))
+                         tooltip_text="\n".join(tr(x.title) for x in tips))
         warn.add_css_class("warn-text" if any(x.level == advice.PROBLEM for x in tips) else "dim-text")
         for w in (icon, texts, warn, pill, arrow):
             head.append(w)
@@ -388,7 +396,7 @@ class MainWindow(Adw.ApplicationWindow):
         notes = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=10,
                             max_children_per_line=4, halign=Gtk.Align.START)
         apply = Gtk.Button()
-        details = Gtk.Button(label="Detalhes técnicos")
+        details = Gtk.Button(label=tr("Detalhes técnicos"))
         details.connect("clicked", lambda *_: details_dialog(self, d).present(self))
         buttons = Gtk.Box(spacing=10, halign=Gtk.Align.END)
         buttons.append(details)
@@ -410,8 +418,8 @@ class MainWindow(Adw.ApplicationWindow):
         chooser = Gtk.Box(spacing=10)
         drop = Gtk.DropDown(valign=Gtk.Align.CENTER)
         license_text = label("", "small", wrap=True, hexpand=True, valign=Gtk.Align.CENTER)
-        more = Gtk.Button(label="Mais versões…", valign=Gtk.Align.CENTER,
-                          tooltip_text="Ativa o repositório backports do Debian")
+        more = Gtk.Button(label=tr("Mais versões…"), valign=Gtk.Align.CENTER,
+                          tooltip_text=tr("Ativa o repositório backports do Debian"))
         more.add_css_class("flat")
         more.connect("clicked", lambda *_: self.offer_backports())
         chooser.append(label("Versão", "small", "dim-text", valign=Gtk.Align.CENTER))
@@ -434,23 +442,24 @@ class MainWindow(Adw.ApplicationWindow):
             notes.remove_all()
             for text, style in self.notes_for(d, o, ver, done):
                 notes.append(label(text, style, "small"))
-            verb = "Instalar" if o.kind in ("firmware", "component") else "Aplicar"
-            apply.set_label("Reinicie para usar" if pending else "Em uso" if in_use
-                            else "Instalado" if present else f"{verb} {o.title.split(' (')[0]}")
+            name = o.title.split(' (')[0]
+            action = f"Instalar {name}" if o.kind in ("firmware", "component") else f"Aplicar {name}"
+            apply.set_label(tr("Reinicie para usar" if pending else "Em uso" if in_use
+                               else "Instalado" if present else action))
             apply.set_sensitive(not done and self.state.helper)
             (apply.remove_css_class if done else apply.add_css_class)("suggested-action")
 
         def select(o: opt.Option) -> None:
             self.chosen[d.address] = o.key
             picked["option"] = o
-            license_text.set_label("Licença: " + licenses.label(o.license)
-                                   + (f". {o.note}." if o.note else ""))
+            license_text.set_label(tr("Licença: " + licenses.label(o.license)
+                                      + (f". {o.note}." if o.note else "")))
             wanted_label = self.chosen_version.get((d.address, o.key))
             index = next((i for i, x in enumerate(o.versions) if x.label == wanted_label), None)
             if index is None:
                 index = next((i for i, x in enumerate(o.versions) if x.active), 0)
             picked["busy"] = True
-            drop.set_model(Gtk.StringList.new([x.label for x in o.versions] or ["Única"]))
+            drop.set_model(Gtk.StringList.new([tr(x.label) for x in o.versions] or [tr("Única")]))
             drop.set_selected(index)
             picked["busy"] = False
             drop.set_sensitive(len(o.versions) > 1)
@@ -487,15 +496,15 @@ class MainWindow(Adw.ApplicationWindow):
     def option_card(o: opt.Option) -> Gtk.ToggleButton:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
         box.append(label(o.title, "option-title", ellipsize=Pango.EllipsizeMode.END,
-                         tooltip_text=o.title))
+                         tooltip_text=tr(o.title)))
         box.append(label(o.source, "dim-text", "small", ellipsize=Pango.EllipsizeMode.END,
-                         tooltip_text=o.source))
+                         tooltip_text=tr(o.source)))
         foot = Gtk.Box(spacing=8)
         text, style = o.badge
         foot.append(label(text, f"{style}-text", "small", hexpand=True,
                           ellipsize=Pango.EllipsizeMode.END))
         tag = label(licenses.LABEL[o.license[0]], "license", f"license-{o.license[0]}",
-                    tooltip_text=licenses.label(o.license))
+                    tooltip_text=tr(licenses.label(o.license)))
         foot.append(tag)
         box.append(foot)
         card = Gtk.ToggleButton(child=box, hexpand=True)
@@ -533,9 +542,9 @@ class MainWindow(Adw.ApplicationWindow):
     # -------------------------------------------------------------- ações
 
     def confirm(self, heading: str, body: str, action: str, on_yes, danger: bool = False) -> None:
-        dlg = Adw.AlertDialog(heading=heading, body=body)
-        dlg.add_response("cancel", "Cancelar")
-        dlg.add_response("yes", action)
+        dlg = Adw.AlertDialog(heading=tr(heading), body=tr(body))
+        dlg.add_response("cancel", tr("Cancelar"))
+        dlg.add_response("yes", tr(action))
         dlg.set_response_appearance("yes", Adw.ResponseAppearance.DESTRUCTIVE if danger
                                     else Adw.ResponseAppearance.SUGGESTED)
         dlg.set_close_response("cancel")
@@ -591,12 +600,12 @@ class MainWindow(Adw.ApplicationWindow):
         steps, reasons = [], []
         for c in ver.components:
             steps.append((f"Ativando {c}", "SetComponent", "(sb)", (c, True)))
-            reasons.append(f"o componente {c} do Debian")
+            reasons.append(tr(f"o componente {c} do Debian"))
         if ver.vendor and self.state.vendors.get(ver.vendor) != ver.vendor_version:
             title = vd.VENDORS[ver.vendor].title
             steps.append((f"Ativando o repositório da {title}", "SetVendor", "(ssb)",
                           (ver.vendor, ver.vendor_version, True)))
-            reasons.append(f"o repositório oficial da {title}")
+            reasons.append(tr(f"o repositório oficial da {title}"))
 
         def run_next():
             if steps:
@@ -606,7 +615,8 @@ class MainWindow(Adw.ApplicationWindow):
         if not steps:
             run_next()
             return
-        self.confirm("Ativar repositórios?", f"Esta versão precisa de {' e '.join(reasons)}.\n\n"
+        needed = tr(" e ").join(reasons)
+        self.confirm("Ativar repositórios?", f"Esta versão precisa de {needed}.\n\n"
                      f"Licença de {o.title}: {licenses.label(o.license)}.", "Ativar", run_next)
 
     def plan_install(self, o: opt.Option, ver: opt.Version) -> None:
@@ -647,8 +657,8 @@ class MainWindow(Adw.ApplicationWindow):
                 ("Instalar", plan.new), ("Mudar de versão", plan.changed),
                 ("Remover", plan.removed)):
             if items:
-                body.append(f"{title} ({len(items)}): {', '.join(items[:25])}"
-                            + (f" e mais {len(items) - 25}" if len(items) > 25 else ""))
+                body.append(f"{tr(title)} ({len(items)}): {', '.join(items[:25])}"
+                            + (tr(f" e mais {len(items) - 25}") if len(items) > 25 else ""))
         self.confirm(heading, "\n\n".join(body), action, on_yes, danger)
 
     def plan_remove(self, names: list[str], reboot: bool, intro: str = "") -> None:
@@ -670,17 +680,17 @@ class MainWindow(Adw.ApplicationWindow):
     # ------------------------------------------------------- outras páginas
 
     def group(self, title: str, description: str = "") -> Adw.PreferencesGroup:
-        g = Adw.PreferencesGroup(title=title, description=description)
+        g = Adw.PreferencesGroup(title=tr(title), description=tr(description))
         self.body.append(g)
         return g
 
     @staticmethod
     def row(title: str, subtitle: str) -> Adw.ActionRow:
-        return Adw.ActionRow(title=GLib.markup_escape_text(title),
-                             subtitle=GLib.markup_escape_text(subtitle))
+        return Adw.ActionRow(title=GLib.markup_escape_text(tr(title)),
+                             subtitle=GLib.markup_escape_text(tr(subtitle)))
 
     def row_button(self, row, text: str, on_click, danger: bool = False) -> None:
-        btn = Gtk.Button(label=text, valign=Gtk.Align.CENTER, sensitive=self.state.helper)
+        btn = Gtk.Button(label=tr(text), valign=Gtk.Align.CENTER, sensitive=self.state.helper)
         if danger:
             btn.add_css_class("destructive-action")
         btn.connect("clicked", lambda *_: on_click())
@@ -690,8 +700,8 @@ class MainWindow(Adw.ApplicationWindow):
         tips = self.tips()
         if not tips:
             self.body.append(Adw.StatusPage(
-                icon_name="emblem-ok-symbolic", title="Nenhuma sugestão",
-                description="Drivers, firmware e configurações conferidos não têm correção pendente."))
+                icon_name="emblem-ok-symbolic", title=tr("Nenhuma sugestão"),
+                description=tr("Drivers, firmware e configurações conferidos não têm correção pendente.")))
         for level in advice.ORDER:
             members = [x for x in tips if x.level == level]
             if not members:
@@ -700,7 +710,7 @@ class MainWindow(Adw.ApplicationWindow):
             for x in members:
                 row = self.row(x.title, x.detail)
                 skip = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER,
-                                  tooltip_text="Ignorar esta sugestão")
+                                  tooltip_text=tr("Ignorar esta sugestão"))
                 skip.add_css_class("flat")
                 skip.connect("clicked", lambda _b, k=x.key: self.ignore({*self.ignored, k}))
                 if x.button:
@@ -711,7 +721,7 @@ class MainWindow(Adw.ApplicationWindow):
                 g.add(row)
         hidden = sum(x.key in self.ignored for x in self.state.suggestions)
         if hidden:
-            show = Gtk.Button(label=f"Mostrar ignoradas ({hidden})", halign=Gtk.Align.START)
+            show = Gtk.Button(label=tr(f"Mostrar ignoradas ({hidden})"), halign=Gtk.Align.START)
             show.add_css_class("flat")
             show.connect("clicked", lambda *_: self.ignore(set()))
             self.body.append(show)
@@ -786,8 +796,8 @@ class MainWindow(Adw.ApplicationWindow):
                 opt.Version("", packages=["fwupd"])))
             g.add(row)
             return
-        refresh = Gtk.Button(label="Buscar versões", valign=Gtk.Align.CENTER,
-                             tooltip_text="Baixa a lista atual do LVFS")
+        refresh = Gtk.Button(label=tr("Buscar versões"), valign=Gtk.Align.CENTER,
+                             tooltip_text=tr("Baixa a lista atual do LVFS"))
         refresh.connect("clicked", lambda *_: self.job("Buscando versões", RUN, "", tuple(fwupd.REFRESH)))
         g.set_header_suffix(refresh)
         if not self.state.firmware:
@@ -802,7 +812,7 @@ class MainWindow(Adw.ApplicationWindow):
             if fw.releases:
                 items = fw.releases
                 drop = Gtk.DropDown.new_from_strings(
-                    [r.version + (" (atual)" if r.version == fw.version else "") for r in items])
+                    [r.version + (tr(" (atual)") if r.version == fw.version else "") for r in items])
                 drop.set_valign(Gtk.Align.CENTER)
                 current = next((i for i, r in enumerate(items) if r.version == fw.version), 0)
                 drop.set_selected(items.index(fw.update) if fw.update else current)
@@ -810,8 +820,8 @@ class MainWindow(Adw.ApplicationWindow):
 
                 def sync(*_, drop=drop, button=button, items=items, fw=fw):
                     r = items[drop.get_selected()]
-                    button.set_label("Atualizar" if r.newer else
-                                     "Reinstalar" if r.version == fw.version else "Voltar versão")
+                    button.set_label(tr("Atualizar" if r.newer else
+                                        "Reinstalar" if r.version == fw.version else "Voltar versão"))
                 sync()
                 drop.connect("notify::selected", sync)
                 button.connect("clicked", lambda _b, drop=drop, items=items, fw=fw:
@@ -871,11 +881,11 @@ class MainWindow(Adw.ApplicationWindow):
             row = self.row(src.name, src.detail)
             if src.enabled and not src.managed:
                 row.add_suffix(label("Ativo", "good-text", valign=Gtk.Align.CENTER,
-                                     tooltip_text="Definido nos arquivos do sistema"))
+                                     tooltip_text=tr("Definido nos arquivos do sistema")))
             else:
                 self.row_button(row, "Desativar" if src.enabled else "Ativar",
                                 lambda c=src: self.job(
-                                    f"{'Desativando' if c.enabled else 'Ativando'} {c.name}",
+                                    f"Desativando {c.name}" if c.enabled else f"Ativando {c.name}",
                                     "SetComponent", "(sb)", (c.name, not c.enabled)))
             g.add(row)
         g = self.group("Fabricantes", "Repositórios oficiais com mais versões de driver. Só entram "
@@ -885,13 +895,13 @@ class MainWindow(Adw.ApplicationWindow):
             newest = (vd.VENDORS[src.name].versions or ("",))[0]
             self.row_button(row, "Desativar" if src.enabled else "Ativar",
                             lambda c=src, n=newest: self.job(
-                                f"{'Desativando' if c.enabled else 'Ativando'} "
-                                f"{vd.VENDORS[c.name].title}", "SetVendor", "(ssb)",
+                                f"Desativando {vd.VENDORS[c.name].title}" if c.enabled
+                                else f"Ativando {vd.VENDORS[c.name].title}", "SetVendor", "(ssb)",
                                 (c.name, "" if c.enabled else n, not c.enabled)))
             g.add(row)
         g = self.group("Repositórios extras", "Fontes fora do Debian. Elas podem instalar "
                        "qualquer programa como administrador; adicione só as de confiança.")
-        add = Gtk.Button(label="Adicionar…", valign=Gtk.Align.CENTER, sensitive=self.state.helper)
+        add = Gtk.Button(label=tr("Adicionar…"), valign=Gtk.Align.CENTER, sensitive=self.state.helper)
         add.connect("clicked", lambda *_: RepoDialog(self).present(self))
         g.set_header_suffix(add)
         repos = [x for x in self.state.sources if x.kind == "repo"]
@@ -928,10 +938,89 @@ class MainWindow(Adw.ApplicationWindow):
                    if enabled else "Avisos desativados.")
 
     def on_about(self, *_):
-        Adw.AboutDialog(application_name="Gerenciador de Dispositivos", version=__version__,
+        Adw.AboutDialog(application_name=tr("Gerenciador de Dispositivos"), version=__version__,
                         application_icon="org.devmgr.Gui",
-                        comments="Veja o hardware instalado e escolha o driver de cada dispositivo "
-                                 "no Debian 13.").present(self)
+                        website=f"https://github.com/{update.REPO}",
+                        comments=tr("Veja o hardware instalado e escolha o driver de cada dispositivo "
+                                    "no Debian 13.")).present(self)
+
+    def on_preferences(self, *_):
+        settings = i18n.load_settings()
+        dlg = Adw.PreferencesDialog(title=tr("Preferências"))
+        page = Adw.PreferencesPage()
+        general = Adw.PreferencesGroup(title=tr("Idioma"))
+        codes = list(i18n.LANGUAGES)
+        combo = Adw.ComboRow(
+            title=tr("Idioma do programa"),
+            model=Gtk.StringList.new([tr(x) for x in i18n.LANGUAGES.values()]))
+        combo.set_selected(codes.index(settings["language"])
+                           if settings["language"] in codes else 0)
+        general.add(combo)
+        updates = Adw.PreferencesGroup(
+            title=tr("Atualizações"),
+            description=tr(f"Versão instalada: {__version__}. A verificação consulta o GitHub."))
+        auto = Adw.SwitchRow(title=tr("Verificar ao abrir o aplicativo"),
+                             active=settings["check_updates"])
+        updates.add(auto)
+        now = Gtk.Button(label=tr("Verificar agora"), valign=Gtk.Align.CENTER)
+        now.connect("clicked", lambda *_: (dlg.close(), self.check_update(manual=True)))
+        updates.set_header_suffix(now)
+        page.add(general)
+        page.add(updates)
+        dlg.add(page)
+
+        def save(key, value) -> bool:
+            try:
+                i18n.save_setting(key, value)
+                return True
+            except OSError as e:
+                self.toast(f"Não consegui salvar: {e.strerror}")
+                return False
+
+        def language(*_):
+            if save("language", codes[combo.get_selected()]):
+                dlg.close()
+                self.confirm("Reiniciar o aplicativo?",
+                             "O idioma muda quando o aplicativo abre de novo.",
+                             "Reiniciar agora", self.restart)
+
+        combo.connect("notify::selected", language)
+        auto.connect("notify::active", lambda *_: save("check_updates", auto.get_active()))
+        dlg.present(self)
+
+    def restart(self) -> None:
+        if self.monitor:
+            self.monitor.stop()
+        os.execv(sys.executable, [sys.executable, "-P", "-m", "devmgr_gui", *sys.argv[1:]])
+
+    def check_update(self, manual: bool) -> None:
+        """Consulta o GitHub em segundo plano. Sem pedido, só fala se houver versão nova."""
+        if self.backend.demo:
+            self.toast("Demonstração: nada foi alterado.")
+            return
+
+        def done(release, error):
+            if error:
+                if manual:
+                    self.toast(error)
+            elif update.is_newer(release.version, __version__):
+                self.offer_update(release)
+            elif manual:
+                self.toast("Você já tem a versão mais recente.")
+        self.in_thread(update.latest, done)
+
+    def offer_update(self, release) -> None:
+        text = tr(f"Versão instalada: {__version__}. Versão nova: {release.version}.")
+        if notes := release.notes.strip():
+            text += "\n\n" + (notes[:900] + "…" if len(notes) > 900 else notes)
+        if not self.state.helper and not self.loading:
+            self.confirm("Há uma versão nova", text, "Entendi", lambda: None)
+            return
+        self.confirm("Há uma versão nova", text, "Atualizar", lambda: self.job(
+            f"Atualizando para {release.version}", "UpdateApp", "(s)", (release.version,),
+            then=lambda: self.confirm(
+                "Atualização instalada", "Abra o aplicativo de novo para usar a versão nova.",
+                "Reiniciar o aplicativo", self.restart)))
 
     def on_export(self, *_):
         dlg = Gtk.FileDialog(initial_name="hardware.txt")

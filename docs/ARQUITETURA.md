@@ -1,3 +1,5 @@
+[English](en/ARCHITECTURE.md) · **Português**
+
 # Arquitetura e funcionamento
 
 A janela roda como usuário comum. Só o serviço `devmgr-helper` roda como root, sob demanda,
@@ -104,12 +106,33 @@ flowchart TD
     G --> H["Registra no histórico"]
 ```
 
+## Atualização do aplicativo
+
+```mermaid
+flowchart TD
+    A["Janela consulta a última versão no GitHub"] --> B{"É mais nova?"}
+    B -- não --> X["Nada a fazer"]
+    B -- sim --> C["Pessoa confirma e autentica"]
+    C --> D["Helper baixa os .deb e o SHA256SUMS<br/>deste repositório, só por https"]
+    D --> E{"Soma, pacote e versão conferem?"}
+    E -- não --> Y["Recusa"]
+    E -- sim --> F["apt-get install --no-remove"]
+    F --> G["Helper encerra; a janela oferece reiniciar"]
+```
+
+## Idiomas
+
+O português é o texto de origem. `gui/devmgr_gui/i18n.py` traduz apenas na hora de exibir,
+usando `translations.json` (`"texto em português": ["English", "Español"]`, com `{}` nos
+valores variáveis). O helper continua gravando o histórico em português; a janela traduz.
+
 ## Medidas de segurança
 
 - Toda entrada recebida pelo helper é validada (`validate.py`) e os comandos rodam sem shell.
 - O `dkms.conf` é lido como texto na revisão, sem ser executado pelo helper antes do DKMS.
 - Na importação de código, só são aceitos endereços `https` do GitHub, GitLab e Codeberg.
 - Repositórios de fabricantes entram com prioridade 50: não atualizam nada sozinhos.
+- A atualização não aceita endereço vindo da janela: o repositório é fixo no código.
 - Vídeo, hubs USB, partes básicas da placa-mãe e discos em uso não podem ser desativados.
 
 Limite importante: o código importado é compilado e carregado com poderes de root. O isolamento

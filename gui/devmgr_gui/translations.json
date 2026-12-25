@@ -1,0 +1,2506 @@
+{
+ "Automático": [
+  "Automatic",
+  "Automático"
+ ],
+ "Português": [
+  "Português",
+  "Português"
+ ],
+ "English": [
+  "English",
+  "English"
+ ],
+ "Español": [
+  "Español",
+  "Español"
+ ],
+ "Problemas": [
+  "Problems",
+  "Problemas"
+ ],
+ "Melhorias": [
+  "Improvements",
+  "Mejoras"
+ ],
+ "Para verificar": [
+  "To check",
+  "Para revisar"
+ ],
+ "{}: sem driver": [
+  "{}: no driver",
+  "{}: sin controlador"
+ ],
+ "O kernel procurou {} e não encontrou.": [
+  "The kernel looked for {} and did not find it.",
+  "El kernel buscó {} y no lo encontró."
+ ],
+ "O {} instalado pode ser antigo para este hardware.": [
+  "The installed {} may be too old for this hardware.",
+  "El {} instalado puede ser antiguo para este hardware."
+ ],
+ "Saúde": [
+  "Health",
+  "Salud"
+ ],
+ "não": [
+  "no",
+  "no"
+ ],
+ "Armazenamento": [
+  "Storage",
+  "Almacenamiento"
+ ],
+ "Vídeo": [
+  "Video",
+  "Vídeo"
+ ],
+ "Um dispositivo": [
+  "A device",
+  "Un dispositivo"
+ ],
+ "Firmware sem atualizações": [
+  "Firmware without updates",
+  "Firmware sin actualizaciones"
+ ],
+ "O componente non-free-firmware está desativado, então estes pacotes não recebem correções: {}.": [
+  "The non-free-firmware component is disabled, so these packages get no fixes: {}.",
+  "El componente non-free-firmware está desactivado, así que estos paquetes no reciben correcciones: {}."
+ ],
+ "Ativar": [
+  "Enable",
+  "Activar"
+ ],
+ "Faltam os headers do kernel": [
+  "The kernel headers are missing",
+  "Faltan las cabeceras del kernel"
+ ],
+ "Sem eles, {} não compila para o kernel {}.": [
+  "Without them, {} cannot be built for kernel {}.",
+  "Sin ellas, {} no compila para el kernel {}."
+ ],
+ "Instalar headers": [
+  "Install headers",
+  "Instalar cabeceras"
+ ],
+ "O Secure Boot recusa os drivers compilados": [
+  "Secure Boot rejects the compiled drivers",
+  "Secure Boot rechaza los controladores compilados"
+ ],
+ "Falta registrar a chave que assina {}.": [
+  "The key that signs {} still has to be enrolled.",
+  "Falta registrar la clave que firma {}."
+ ],
+ "Configurar chave": [
+  "Set up key",
+  "Configurar clave"
+ ],
+ "Reinicie para concluir uma mudança": [
+  "Restart to finish a change",
+  "Reinicie para terminar un cambio"
+ ],
+ "Reiniciar": [
+  "Restart",
+  "Reiniciar"
+ ],
+ "Vídeo em modo básico": [
+  "Video in basic mode",
+  "Vídeo en modo básico"
+ ],
+ "A opção nomodeset na inicialização desliga os drivers de vídeo. Remova-a de /etc/default/grub e rode sudo update-grub.": [
+  "The nomodeset boot option turns off the video drivers. Remove it from /etc/default/grub and run sudo update-grub.",
+  "La opción de arranque nomodeset desactiva los controladores de vídeo. Quítela de /etc/default/grub y ejecute sudo update-grub."
+ ],
+ "{} desligado": [
+  "{} turned off",
+  "{} apagado"
+ ],
+ "Rede": [
+  "Network",
+  "Red"
+ ],
+ "Áudio": [
+  "Audio",
+  "Audio"
+ ],
+ "O driver dele foi bloqueado aqui: {}.": [
+  "Its driver was blocked here: {}.",
+  "Su controlador se bloqueó aquí: {}."
+ ],
+ "Desbloquear": [
+  "Unblock",
+  "Desbloquear"
+ ],
+ "{}: driver da NVIDIA disponível": [
+  "{}: NVIDIA driver available",
+  "{}: controlador de NVIDIA disponible"
+ ],
+ "O nouveau, aberto, costuma render menos em jogos e vídeo. O da NVIDIA é proprietário; há também uma opção com módulo aberto.": [
+  "The open source nouveau is usually slower in games and video. NVIDIA's driver is proprietary; there is also an option with an open module.",
+  "El controlador abierto nouveau suele rendir menos en juegos y vídeo. El de NVIDIA es privativo; también hay una opción con módulo abierto."
+ ],
+ "Ver opções": [
+  "See options",
+  "Ver opciones"
+ ],
+ "{}: sem aceleração 3D": [
+  "{}: no 3D acceleration",
+  "{}: sin aceleración 3D"
+ ],
+ "O Mesa, aberto, não está instalado.": [
+  "Mesa (open source) is not installed.",
+  "Mesa (código abierto) no está instalado."
+ ],
+ "Instalar Mesa": [
+  "Install Mesa",
+  "Instalar Mesa"
+ ],
+ "{}: vídeo sem aceleração": [
+  "{}: no video acceleration",
+  "{}: sin aceleración de vídeo"
+ ],
+ "Com o {}, aberto, a placa decodifica vídeo no lugar do processador.": [
+  "With {} (open source), the card decodes video instead of the processor.",
+  "Con {} (código abierto), la tarjeta decodifica vídeo en lugar del procesador."
+ ],
+ "Instalar": [
+  "Install",
+  "Instalar"
+ ],
+ "{}: bateria gasta": [
+  "{}: worn battery",
+  "{}: batería gastada"
+ ],
+ "Ela guarda {} da carga de quando era nova.": [
+  "It holds {} of the charge it had when new.",
+  "Conserva {} de la carga que tenía cuando era nueva."
+ ],
+ "Autorizado": [
+  "Authorized",
+  "Autorizado"
+ ],
+ "{}: aguardando autorização": [
+  "{}: waiting for authorization",
+  "{}: esperando autorización"
+ ],
+ "Autorize o aparelho nas configurações do sistema, se ele for seu.": [
+  "If the device is yours, authorize it in the system settings.",
+  "Si el aparato es suyo, autorícelo en la configuración del sistema."
+ ],
+ "Velocidade": [
+  "Speed",
+  "Velocidad"
+ ],
+ "{}: ligado em USB 2.0": [
+  "{}: connected over USB 2.0",
+  "{}: conectado por USB 2.0"
+ ],
+ "Se o disco e o computador têm USB 3, outra porta ou outro cabo aumenta a velocidade.": [
+  "If the drive and the computer support USB 3, another port or cable will be faster.",
+  "Si el disco y el equipo admiten USB 3, otro puerto u otro cable aumentará la velocidad."
+ ],
+ "{}: desativado": [
+  "{}: disabled",
+  "{}: desactivado"
+ ],
+ "Este dispositivo foi desligado aqui.": [
+  "This device was turned off here.",
+  "Este dispositivo se desactivó aquí."
+ ],
+ "Reativar": [
+  "Re-enable",
+  "Reactivar"
+ ],
+ "{}: falta firmware": [
+  "{}: firmware missing",
+  "{}: falta firmware"
+ ],
+ "Ele vem no pacote {} ({}).": [
+  "It comes in the {} package ({}).",
+  "Viene en el paquete {} ({})."
+ ],
+ "{} Ele vem no pacote {} ({}).": [
+  "{} It comes in the {} package ({}).",
+  "{} Viene en el paquete {} ({})."
+ ],
+ "Instalar firmware": [
+  "Install firmware",
+  "Instalar firmware"
+ ],
+ "{}: firmware antigo": [
+  "{}: old firmware",
+  "{}: firmware antiguo"
+ ],
+ "Usar versão nova": [
+  "Use new version",
+  "Usar versión nueva"
+ ],
+ "{}: firmware novo": [
+  "{}: new firmware",
+  "{}: firmware nuevo"
+ ],
+ "Gravado: {}. Publicado pelo fabricante: {}. Licença: {}.": [
+  "Flashed: {}. Published by the vendor: {}. License: {}.",
+  "Grabado: {}. Publicado por el fabricante: {}. Licencia: {}."
+ ],
+ "Atualizar": [
+  "Update",
+  "Actualizar"
+ ],
+ "headers do kernel": [
+  "kernel headers",
+  "cabeceras del kernel"
+ ],
+ "{} não está ativo": [
+  "{} is not active",
+  "{} no está activo"
+ ],
+ "A versão {} não está instalada para o kernel {} em uso.": [
+  "Version {} is not installed for the running kernel {}.",
+  "La versión {} no está instalada para el kernel {} en uso."
+ ],
+ "Compilar": [
+  "Build",
+  "Compilar"
+ ],
+ "{} só vale na próxima inicialização.": [
+  "{} only takes effect at the next boot.",
+  "{} solo se aplica en el próximo arranque."
+ ],
+ "Uma atualização do sistema pede reinicialização.": [
+  "A system update requires a restart.",
+  "Una actualización del sistema requiere reiniciar."
+ ],
+ "Desligado por uma tecla ou chave do computador.": [
+  "Turned off by a key or switch on the computer.",
+  "Apagado con una tecla o interruptor del equipo."
+ ],
+ "Desligado nas configurações do sistema.": [
+  "Turned off in the system settings.",
+  "Apagado en la configuración del sistema."
+ ],
+ "Processador": [
+  "Processor",
+  "Procesador"
+ ],
+ "Processador sem microcódigo atualizado": [
+  "Processor without up-to-date microcode",
+  "Procesador sin microcódigo actualizado"
+ ],
+ "O {} (proprietário) corrige falhas de segurança e de estabilidade do processador.": [
+  "{} (proprietary) fixes security and stability flaws in the processor.",
+  "{} (privativo) corrige fallos de seguridad y estabilidad del procesador."
+ ],
+ "O driver costuma precisar do {} (proprietário), que não está instalado.": [
+  "The driver usually needs {} (proprietary), which is not installed.",
+  "El controlador suele necesitar {} (privativo), que no está instalado."
+ ],
+ "{}: falta {}": [
+  "{}: missing: {}",
+  "{}: falta: {}"
+ ],
+ "{}{}. Licença: {}.": [
+  "{}{}. License: {}.",
+  "{}{}. Licencia: {}."
+ ],
+ "{}: conexão reduzida": [
+  "{}: reduced link",
+  "{}: conexión reducida"
+ ],
+ "O SSD usa {} de {} pistas PCIe. Pode ser limite do encaixe; outro slot M.2 pode ser mais rápido.": [
+  "The SSD uses {} of {} PCIe lanes. The socket may be the limit; another M.2 slot may be faster.",
+  "El SSD usa {} de {} líneas PCIe. Puede ser un límite de la ranura; otra ranura M.2 puede ser más rápida."
+ ],
+ "Nenhum pacote do Debian 13 conhecido traz este arquivo.": [
+  "No known Debian 13 package provides this file.",
+  "Ningún paquete conocido de Debian 13 incluye este archivo."
+ ],
+ "Ativar backports": [
+  "Enable backports",
+  "Activar backports"
+ ],
+ "O módulo {} declara suporte a ele, mas não está em uso.": [
+  "The {} module claims support for it but is not in use.",
+  "El módulo {} declara compatibilidad con él, pero no está en uso."
+ ],
+ "Usar {}": [
+  "Use {}",
+  "Usar {}"
+ ],
+ "Atualizar {}": [
+  "Update {}",
+  "Actualizar {}"
+ ],
+ "Instalado: {}. Disponível no Debian 13: {}.": [
+  "Installed: {}. Available in Debian 13: {}.",
+  "Instalado: {}. Disponible en Debian 13: {}."
+ ],
+ "{} atende este dispositivo. Licença: {}.": [
+  "{} supports this device. License: {}.",
+  "{} es compatible con este dispositivo. Licencia: {}."
+ ],
+ "Instalar driver": [
+  "Install driver",
+  "Instalar controlador"
+ ],
+ "Nenhum driver do Debian 13 declara suporte a {}. Procure por esse ID no GitHub.": [
+  "No Debian 13 driver claims support for {}. Search GitHub for this ID.",
+  "Ningún controlador de Debian 13 declara compatibilidad con {}. Busque ese ID en GitHub."
+ ],
+ "Importar": [
+  "Import",
+  "Importar"
+ ],
+ "Alguns aparelhos USB funcionam assim, por um programa próprio. Se este não funciona, procure um driver para {}.": [
+  "Some USB devices work this way, through their own program. If this one does not work, look for a driver for {}.",
+  "Algunos aparatos USB funcionan así, con un programa propio. Si este no funciona, busque un controlador para {}."
+ ],
+ "Outros": [
+  "Other",
+  "Otros"
+ ],
+ "Sugestões": [
+  "Suggestions",
+  "Sugerencias"
+ ],
+ "Firmware dos aparelhos": [
+  "Device firmware",
+  "Firmware de los aparatos"
+ ],
+ "Histórico e rollback": [
+  "History and rollback",
+  "Historial y reversión"
+ ],
+ "Drivers DKMS": [
+  "DKMS drivers",
+  "Controladores DKMS"
+ ],
+ "Repositórios": [
+  "Repositories",
+  "Repositorios"
+ ],
+ "Todos": [
+  "All",
+  "Todos"
+ ],
+ "{}: {} → {}": [
+  "{}: {} → {}",
+  "{}: {} → {}"
+ ],
+ "{}: {} → {}\nLicença: {}.\n\n": [
+  "{}: {} → {}\nLicense: {}.\n\n",
+  "{}: {} → {}\nLicencia: {}.\n\n"
+ ],
+ "Mantenha o computador na tomada e não o desligue durante a gravação: uma falha pode inutilizar o aparelho. O histórico não desfaz esta mudança.": [
+  "Keep the computer plugged in and do not turn it off while flashing: a failure can brick the device. The history cannot undo this change.",
+  "Mantenga el equipo enchufado y no lo apague durante la grabación: un fallo puede inutilizar el aparato. El historial no deshace este cambio."
+ ],
+ "hoje, {}": [
+  "today, {}",
+  "hoy, {}"
+ ],
+ "demonstração": [
+  "demo",
+  "demostración"
+ ],
+ "conectado": [
+  "connected",
+  "conectado"
+ ],
+ "não instalado": [
+  "not installed",
+  "no instalado"
+ ],
+ "Ativar o backports?": [
+  "Enable backports?",
+  "¿Activar backports?"
+ ],
+ "É o repositório oficial do Debian com versões mais novas de drivers, firmware, Mesa e kernel, menos testadas que as da versão estável. Ativá-lo não atualiza nada sozinho: as versões passam a aparecer na lista.": [
+  "This is Debian's official repository with newer versions of drivers, firmware, Mesa and kernel, less tested than those in the stable release. Enabling it updates nothing by itself: the versions just show up in the list.",
+  "Es el repositorio oficial de Debian con versiones más nuevas de controladores, firmware, Mesa y kernel, menos probadas que las de la versión estable. Activarlo no actualiza nada por sí solo: las versiones pasan a aparecer en la lista."
+ ],
+ "Ativar repositórios?": [
+  "Enable repositories?",
+  "¿Activar repositorios?"
+ ],
+ "Esta versão precisa de {}.": [
+  "This version needs {}.",
+  "Esta versión necesita {}."
+ ],
+ "Licença de {}: {}.": [
+  "License of {}: {}.",
+  "Licencia de {}: {}."
+ ],
+ " e ": [
+  " and ",
+  " y "
+ ],
+ "Software gravado na BIOS, no SSD, em docks e outros aparelhos. As versões vêm do LVFS, onde os fabricantes publicam. Não há como desfazer pelo histórico.": [
+  "Software flashed into the BIOS, SSD, docks and other devices. Versions come from LVFS, where vendors publish them. The history cannot undo this.",
+  "Software grabado en la BIOS, el SSD, las bases y otros aparatos. Las versiones vienen de LVFS, donde publican los fabricantes. No se puede deshacer desde el historial."
+ ],
+ "A gravação termina ao reiniciar.": [
+  "Flashing finishes on restart.",
+  "La grabación termina al reiniciar."
+ ],
+ "Gravar este firmware?": [
+  "Flash this firmware?",
+  "¿Grabar este firmware?"
+ ],
+ "Gravar": [
+  "Flash",
+  "Grabar"
+ ],
+ "Tudo o que este aplicativo mudou no sistema.": [
+  "Everything this application changed in the system.",
+  "Todo lo que esta aplicación cambió en el sistema."
+ ],
+ "Drivers compilados neste computador e refeitos a cada kernel novo.": [
+  "Drivers built on this computer and rebuilt for every new kernel.",
+  "Controladores compilados en este equipo y rehechos con cada kernel nuevo."
+ ],
+ "Componentes do Debian": [
+  "Debian components",
+  "Componentes de Debian"
+ ],
+ "Partes do repositório oficial.": [
+  "Parts of the official repository.",
+  "Partes del repositorio oficial."
+ ],
+ "Fabricantes": [
+  "Vendors",
+  "Fabricantes"
+ ],
+ "Repositórios oficiais com mais versões de driver. Só entram em uso quando você escolhe uma versão deles.": [
+  "Official repositories with more driver versions. They are only used when you pick one of their versions.",
+  "Repositorios oficiales con más versiones de controladores. Solo se usan cuando usted elige una de sus versiones."
+ ],
+ "Repositórios extras": [
+  "Extra repositories",
+  "Repositorios adicionales"
+ ],
+ "Fontes fora do Debian. Elas podem instalar qualquer programa como administrador; adicione só as de confiança.": [
+  "Sources outside Debian. They can install any program as administrator; add only the ones you trust.",
+  "Fuentes ajenas a Debian. Pueden instalar cualquier programa como administrador; añada solo las de confianza."
+ ],
+ "Versão instalada: {}. Versão nova: {}.": [
+  "Installed version: {}. New version: {}.",
+  "Versión instalada: {}. Versión nueva: {}."
+ ],
+ "Há uma versão nova": [
+  "A new version is available",
+  "Hay una versión nueva"
+ ],
+ "Avisar quando o hardware mudar": [
+  "Notify me when hardware changes",
+  "Avisar cuando cambie el hardware"
+ ],
+ "Exportar relatório de hardware…": [
+  "Export hardware report…",
+  "Exportar informe de hardware…"
+ ],
+ "Verificar atualizações": [
+  "Check for updates",
+  "Buscar actualizaciones"
+ ],
+ "Preferências": [
+  "Preferences",
+  "Preferencias"
+ ],
+ "Sobre": [
+  "About",
+  "Acerca de"
+ ],
+ "driver {}": [
+  "driver {}",
+  "controlador {}"
+ ],
+ "sem driver": [
+  "no driver",
+  "sin controlador"
+ ],
+ "Removido: {}": [
+  "Removed: {}",
+  "Retirado: {}"
+ ],
+ "Secure Boot ativo.": [
+  "Secure Boot is on.",
+  "Secure Boot activado."
+ ],
+ "Drivers compilados (DKMS) precisam ser assinados com uma chave MOK para carregar.": [
+  "Compiled (DKMS) drivers must be signed with a MOK key to load.",
+  "Los controladores compilados (DKMS) deben firmarse con una clave MOK para cargarse."
+ ],
+ "Configurar chave MOK": [
+  "Set up MOK key",
+  "Configurar clave MOK"
+ ],
+ "Somente visualização.": [
+  "View only.",
+  "Solo visualización."
+ ],
+ "Instale o pacote devmgr-helper para trocar drivers.": [
+  "Install the devmgr-helper package to change drivers.",
+  "Instale el paquete devmgr-helper para cambiar controladores."
+ ],
+ "Ver sugestões": [
+  "See suggestions",
+  "Ver sugerencias"
+ ],
+ "Este item não usa um driver próprio.": [
+  "This item does not use a driver of its own.",
+  "Este elemento no usa un controlador propio."
+ ],
+ "Nenhum driver conhecido no Debian para este dispositivo. Você pode importar um do GitHub.": [
+  "Debian has no known driver for this device. You can import one from GitHub.",
+  "No se conoce ningún controlador en Debian para este dispositivo. Puede importar uno de GitHub."
+ ],
+ "Versão": [
+  "Version",
+  "Versión"
+ ],
+ "Instalar {}": [
+  "Install {}",
+  "Instalar {}"
+ ],
+ "Aplicar {}": [
+  "Apply {}",
+  "Aplicar {}"
+ ],
+ "Cancelar": [
+  "Cancel",
+  "Cancelar"
+ ],
+ "Para voltar ao {}, o pacote atual precisa sair.": [
+  "To go back to {}, the current package must be removed.",
+  "Para volver a {}, hay que quitar el paquete actual."
+ ],
+ "Licença: {}.": [
+  "License: {}.",
+  "Licencia: {}."
+ ],
+ "Instalar esta versão?": [
+  "Install this version?",
+  "¿Instalar esta versión?"
+ ],
+ "Não foi possível continuar": [
+  "Cannot continue",
+  "No se puede continuar"
+ ],
+ "Entendi": [
+  "OK",
+  "Entendido"
+ ],
+ "Mudar de versão": [
+  "Change version",
+  "Cambiar de versión"
+ ],
+ "Remover": [
+  "Remove",
+  "Quitar"
+ ],
+ "Remover pacotes?": [
+  "Remove packages?",
+  "¿Quitar paquetes?"
+ ],
+ "Desfazer alteração?": [
+  "Undo change?",
+  "¿Deshacer el cambio?"
+ ],
+ "Desfazer": [
+  "Undo",
+  "Deshacer"
+ ],
+ "O fwupd não está instalado": [
+  "fwupd is not installed",
+  "fwupd no está instalado"
+ ],
+ "Ele lê e atualiza o firmware dos aparelhos. Licença: código aberto.": [
+  "It reads and updates device firmware. License: open source.",
+  "Lee y actualiza el firmware de los aparatos. Licencia: código abierto."
+ ],
+ "Sem versões publicadas no LVFS": [
+  "No versions published on LVFS",
+  "Sin versiones publicadas en LVFS"
+ ],
+ "Não atualizável pelo fwupd": [
+  "Cannot be updated by fwupd",
+  "No se puede actualizar con fwupd"
+ ],
+ "Não consegui ler o APT.": [
+  "Could not read APT.",
+  "No se pudo leer APT."
+ ],
+ "A partir do próximo login, um aviso aparece quando o hardware mudar.": [
+  "From your next login, a notification appears when hardware changes.",
+  "A partir del próximo inicio de sesión, aparecerá un aviso cuando cambie el hardware."
+ ],
+ "Avisos desativados.": [
+  "Notifications turned off.",
+  "Avisos desactivados."
+ ],
+ "Avisos de hardware": [
+  "Hardware notifications",
+  "Avisos de hardware"
+ ],
+ "Demonstração: nada foi alterado.": [
+  "Demo: nothing was changed.",
+  "Demostración: no se cambió nada."
+ ],
+ "Gerenciador de Dispositivos": [
+  "Device Manager",
+  "Administrador de dispositivos"
+ ],
+ "Buscar dispositivo, ID ou driver…": [
+  "Search device, ID or driver…",
+  "Buscar dispositivo, ID o controlador…"
+ ],
+ "Importar do GitHub": [
+  "Import from GitHub",
+  "Importar de GitHub"
+ ],
+ "Lendo o hardware…": [
+  "Reading hardware…",
+  "Leyendo el hardware…"
+ ],
+ "Falha ao ler o hardware: {}": [
+  "Failed to read hardware: {}",
+  "Error al leer el hardware: {}"
+ ],
+ "Última alteração:": [
+  "Last change:",
+  "Último cambio:"
+ ],
+ "Nenhuma alteração feita por este aplicativo": [
+  "No changes made by this application",
+  "Esta aplicación no ha hecho cambios"
+ ],
+ "{} problemas de hardware com sugestão.": [
+  "{} hardware problems with suggestions.",
+  "{} problemas de hardware con sugerencias."
+ ],
+ "{} problema de hardware com sugestão.": [
+  "{} hardware problem with a suggestion.",
+  "{} problema de hardware con sugerencia."
+ ],
+ "Detalhes técnicos": [
+  "Technical details",
+  "Detalles técnicos"
+ ],
+ "Mais versões…": [
+  "More versions…",
+  "Más versiones…"
+ ],
+ "Ativa o repositório backports do Debian": [
+  "Enables Debian's backports repository",
+  "Activa el repositorio backports de Debian"
+ ],
+ "✓ O kernel atual continua no menu de inicialização": [
+  "✓ The current kernel stays in the boot menu",
+  "✓ El kernel actual sigue en el menú de arranque"
+ ],
+ "! Troca o kernel inteiro, com todos os drivers dele": [
+  "! Replaces the whole kernel, with all its drivers",
+  "! Cambia el kernel completo, con todos sus controladores"
+ ],
+ "! Exige reinicialização": [
+  "! Requires a restart",
+  "! Requiere reiniciar"
+ ],
+ "✓ Backup do driver atual será salvo": [
+  "✓ The current driver will be backed up",
+  "✓ Se guardará una copia del controlador actual"
+ ],
+ "✓ Pode ser desfeito pelo histórico": [
+  "✓ Can be undone from the history",
+  "✓ Se puede deshacer desde el historial"
+ ],
+ "! Ativa o componente {}": [
+  "! Enables the {} component",
+  "! Activa el componente {}"
+ ],
+ "! Ativa o repositório oficial da {}": [
+  "! Enables {}'s official repository",
+  "! Activa el repositorio oficial de {}"
+ ],
+ "! Bloqueado pelo Secure Boot até ser assinado": [
+  "! Blocked by Secure Boot until signed",
+  "! Bloqueado por Secure Boot hasta que se firme"
+ ],
+ "! A conexão cai durante a troca": [
+  "! The connection drops during the switch",
+  "! La conexión se corta durante el cambio"
+ ],
+ "De {} para {}.": [
+  "From {} to {}.",
+  "De {} a {}."
+ ],
+ "nenhum driver": [
+  "no driver",
+  "ningún controlador"
+ ],
+ "Ativando backports": [
+  "Enabling backports",
+  "Activando backports"
+ ],
+ "Ativando {}": [
+  "Enabling {}",
+  "Activando {}"
+ ],
+ "o componente {} do Debian": [
+  "Debian's {} component",
+  "el componente {} de Debian"
+ ],
+ "Ativando o repositório da {}": [
+  "Enabling the {} repository",
+  "Activando el repositorio de {}"
+ ],
+ "o repositório oficial da {}": [
+  "{}'s official repository",
+  "el repositorio oficial de {}"
+ ],
+ "As atualizações do sistema ficam na série {}.": [
+  "System updates will stay on the {} series.",
+  "Las actualizaciones del sistema se quedan en la serie {}."
+ ],
+ "Buscar versões": [
+  "Find versions",
+  "Buscar versiones"
+ ],
+ "Baixa a lista atual do LVFS": [
+  "Downloads the current list from LVFS",
+  "Descarga la lista actual de LVFS"
+ ],
+ "Buscando versões": [
+  "Looking for versions",
+  "Buscando versiones"
+ ],
+ "Nenhum aparelho compatível": [
+  "No compatible device",
+  "Ningún aparato compatible"
+ ],
+ "O fwupd não reconheceu aparelhos atualizáveis.": [
+  "fwupd found no updatable devices.",
+  "fwupd no reconoció aparatos actualizables."
+ ],
+ "Nova versão: {}": [
+  "New version: {}",
+  "Versión nueva: {}"
+ ],
+ "Na versão mais nova": [
+  "Up to date",
+  "Al día"
+ ],
+ "Gravando {}": [
+  "Flashing {}",
+  "Grabando {}"
+ ],
+ "Nenhuma alteração ainda": [
+  "No changes yet",
+  "Aún no hay cambios"
+ ],
+ "As trocas de driver aparecem aqui.": [
+  "Driver changes appear here.",
+  "Los cambios de controlador aparecen aquí."
+ ],
+ "Nenhum driver DKMS": [
+  "No DKMS driver",
+  "Ningún controlador DKMS"
+ ],
+ "Use Importar do GitHub para adicionar um.": [
+  "Use Import from GitHub to add one.",
+  "Use Importar de GitHub para añadir uno."
+ ],
+ "Remover pacote": [
+  "Remove package",
+  "Quitar paquete"
+ ],
+ "Desativar": [
+  "Disable",
+  "Desactivar"
+ ],
+ "Adicionar…": [
+  "Add…",
+  "Añadir…"
+ ],
+ "Nenhum repositório extra": [
+  "No extra repository",
+  "Ningún repositorio adicional"
+ ],
+ "Só os oficiais do Debian estão em uso.": [
+  "Only Debian's official ones are in use.",
+  "Solo se usan los oficiales de Debian."
+ ],
+ "Driver em {} · v{}": [
+  "Driver in {} · v{}",
+  "Controlador en {} · v{}"
+ ],
+ "Não consegui salvar: {}": [
+  "Could not save: {}",
+  "No se pudo guardar: {}"
+ ],
+ "Idioma": [
+  "Language",
+  "Idioma"
+ ],
+ "Idioma do programa": [
+  "Program language",
+  "Idioma del programa"
+ ],
+ "Atualizações": [
+  "Updates",
+  "Actualizaciones"
+ ],
+ "Versão instalada: {}. A verificação consulta o GitHub.": [
+  "Installed version: {}. The check queries GitHub.",
+  "Versión instalada: {}. La comprobación consulta GitHub."
+ ],
+ "Verificar ao abrir o aplicativo": [
+  "Check when the application opens",
+  "Comprobar al abrir la aplicación"
+ ],
+ "Verificar agora": [
+  "Check now",
+  "Comprobar ahora"
+ ],
+ "Reiniciar o aplicativo?": [
+  "Restart the application?",
+  "¿Reiniciar la aplicación?"
+ ],
+ "O idioma muda quando o aplicativo abre de novo.": [
+  "The language changes when the application reopens.",
+  "El idioma cambia cuando la aplicación se abre de nuevo."
+ ],
+ "Reiniciar agora": [
+  "Restart now",
+  "Reiniciar ahora"
+ ],
+ "Atualizando para {}": [
+  "Updating to {}",
+  "Actualizando a {}"
+ ],
+ "Relatório salvo.": [
+  "Report saved.",
+  "Informe guardado."
+ ],
+ "Menu": [
+  "Menu",
+  "Menú"
+ ],
+ "Ver sugestão": [
+  "See suggestion",
+  "Ver sugerencia"
+ ],
+ "Reinicie para usar": [
+  "Restart to use",
+  "Reinicie para usar"
+ ],
+ "✓ Headers do kernel instalados": [
+  "✓ Kernel headers installed",
+  "✓ Cabeceras del kernel instaladas"
+ ],
+ "! Faltam os headers do kernel": [
+  "! Kernel headers are missing",
+  "! Faltan las cabeceras del kernel"
+ ],
+ "A rede deste dispositivo cai por alguns segundos. Se o driver novo não aceitar a placa, o anterior volta sozinho. Se ele aceitar mas a rede não funcionar, use Desfazer neste computador.": [
+  "This device's network drops for a few seconds. If the new driver rejects the card, the previous one returns by itself. If it accepts it but the network does not work, use Undo on this computer.",
+  "La red de este dispositivo se corta unos segundos. Si el controlador nuevo no acepta la tarjeta, vuelve el anterior solo. Si la acepta pero la red no funciona, use Deshacer en este equipo."
+ ],
+ "A troca acontece na próxima inicialização.": [
+  "The switch happens at the next boot.",
+  "El cambio se hace en el próximo arranque."
+ ],
+ "O Secure Boot vai recusar este módulo até a chave MOK ser registrada.": [
+  "Secure Boot will reject this module until the MOK key is enrolled.",
+  "Secure Boot rechazará este módulo hasta que se registre la clave MOK."
+ ],
+ "Trocar o driver?": [
+  "Change the driver?",
+  "¿Cambiar el controlador?"
+ ],
+ "Aplicar": [
+  "Apply",
+  "Aplicar"
+ ],
+ "A série {} não está mais no repositório.": [
+  "The {} series is no longer in the repository.",
+  "La serie {} ya no está en el repositorio."
+ ],
+ "Instalando {}": [
+  "Installing {}",
+  "Instalando {}"
+ ],
+ "Removendo {}": [
+  "Removing {}",
+  "Quitando {}"
+ ],
+ "Desfazendo": [
+  "Undoing",
+  "Deshaciendo"
+ ],
+ "Mostrar ignoradas ({})": [
+  "Show ignored ({})",
+  "Mostrar ignoradas ({})"
+ ],
+ "Desfeita": [
+  "Undone",
+  "Deshecho"
+ ],
+ "Ativo": [
+  "Active",
+  "Activo"
+ ],
+ "Conectado: {} · {}": [
+  "Connected: {} · {}",
+  "Conectado: {} · {}"
+ ],
+ "Nenhum dispositivo encontrado": [
+  "No device found",
+  "No se encontró ningún dispositivo"
+ ],
+ "Em uso": [
+  "In use",
+  "En uso"
+ ],
+ "Nenhuma sugestão": [
+  "No suggestions",
+  "Sin sugerencias"
+ ],
+ "Drivers, firmware e configurações conferidos não têm correção pendente.": [
+  "The drivers, firmware and settings checked have no pending fix.",
+  "Los controladores, el firmware y la configuración revisados no tienen correcciones pendientes."
+ ],
+ "Ignorar esta sugestão": [
+  "Ignore this suggestion",
+  "Ignorar esta sugerencia"
+ ],
+ "Ver dispositivo": [
+  "See device",
+  "Ver dispositivo"
+ ],
+ "Reativando": [
+  "Re-enabling",
+  "Reactivando"
+ ],
+ "Remover driver?": [
+  "Remove driver?",
+  "¿Quitar el controlador?"
+ ],
+ "{} {} sai do sistema. O dispositivo volta ao driver do kernel ao reiniciar.": [
+  "{} {} is removed from the system. The device goes back to the kernel driver after a restart.",
+  "{} {} sale del sistema. El dispositivo vuelve al controlador del kernel al reiniciar."
+ ],
+ "Desativando {}": [
+  "Disabling {}",
+  "Desactivando {}"
+ ],
+ "Instalado": [
+  "Installed",
+  "Instalado"
+ ],
+ "Veja o hardware instalado e escolha o driver de cada dispositivo no Debian 13.": [
+  "See the installed hardware and choose the driver for each device on Debian 13.",
+  "Vea el hardware instalado y elija el controlador de cada dispositivo en Debian 13."
+ ],
+ "Você já tem a versão mais recente.": [
+  "You already have the latest version.",
+  "Ya tiene la versión más reciente."
+ ],
+ "Única": [
+  "Only one",
+  "Única"
+ ],
+ "Aplicando {}": [
+  "Applying {}",
+  "Aplicando {}"
+ ],
+ "e mais {}": [
+  "and {} more",
+  "y {} más"
+ ],
+ "{} e mais {}": [
+  "{} and {} more",
+  "{} y {} más"
+ ],
+ "{} e mais {} pacotes": [
+  "{} and {} more packages",
+  "{} y {} paquetes más"
+ ],
+ "versão {}": [
+  "version {}",
+  "versión {}"
+ ],
+ "Definido nos arquivos do sistema": [
+  "Set in the system files",
+  "Definido en los archivos del sistema"
+ ],
+ "Atualização instalada": [
+  "Update installed",
+  "Actualización instalada"
+ ],
+ "Abra o aplicativo de novo para usar a versão nova.": [
+  "Reopen the application to use the new version.",
+  "Abra de nuevo la aplicación para usar la versión nueva."
+ ],
+ "Reiniciar o aplicativo": [
+  "Restart the application",
+  "Reiniciar la aplicación"
+ ],
+ "Compilando {}": [
+  "Building {}",
+  "Compilando {}"
+ ],
+ "(atual)": [
+  "(current)",
+  "(actual)"
+ ],
+ " (atual)": [
+  " (current)",
+  " (actual)"
+ ],
+ "Reinstalar": [
+  "Reinstall",
+  "Reinstalar"
+ ],
+ "Voltar versão": [
+  "Downgrade",
+  "Volver de versión"
+ ],
+ "Reiniciar agora?": [
+  "Restart now?",
+  "¿Reiniciar ahora?"
+ ],
+ "Salve o que estiver aberto antes.": [
+  "Save your open work first.",
+  "Guarde antes lo que tenga abierto."
+ ],
+ "Software livre que depende de itens fora do Debian": [
+  "Free software that depends on items outside Debian",
+  "Software libre que depende de elementos ajenos a Debian"
+ ],
+ "Drivers proprietários, como nvidia e Broadcom": [
+  "Proprietary drivers, such as nvidia and Broadcom",
+  "Controladores privativos, como nvidia y Broadcom"
+ ],
+ "Firmware de placas de rede, vídeo e processadores": [
+  "Firmware for network cards, video cards and processors",
+  "Firmware de tarjetas de red, vídeo y procesadores"
+ ],
+ "O APT não aceitou a versão {} de {}.": [
+  "APT did not accept version {} of {}.",
+  "APT no aceptó la versión {} de {}."
+ ],
+ "O APT não consegue fazer esta mudança.": [
+  "APT cannot make this change.",
+  "APT no puede hacer este cambio."
+ ],
+ "Os pacotes já estão como pedido; não há o que fazer.": [
+  "The packages are already as requested; there is nothing to do.",
+  "Los paquetes ya están como se pidió; no hay nada que hacer."
+ ],
+ "Versões mais novas de drivers, Mesa, firmware e kernel": [
+  "Newer versions of drivers, Mesa, firmware and kernel",
+  "Versiones más nuevas de controladores, Mesa, firmware y kernel"
+ ],
+ "Versões mais novas": [
+  "Newer versions",
+  "Versiones más nuevas"
+ ],
+ "A remoção instalaria outros pacotes: {}.": [
+  "Removing would install other packages: {}.",
+  "La eliminación instalaría otros paquetes: {}."
+ ],
+ "Repositório oficial da {}": [
+  "{}'s official repository",
+  "Repositorio oficial de {}"
+ ],
+ "Concluído.": [
+  "Done.",
+  "Hecho."
+ ],
+ "não compilado": [
+  "not built",
+  "sin compilar"
+ ],
+ "compilado": [
+  "built",
+  "compilado"
+ ],
+ "instalado": [
+  "installed",
+  "instalado"
+ ],
+ "Instalado manualmente": [
+  "Installed manually",
+  "Instalado manualmente"
+ ],
+ "{} não está no repositório.": [
+  "{} is not in the repository.",
+  "{} no está en el repositorio."
+ ],
+ "código {}": [
+  "code {}",
+  "código {}"
+ ],
+ "Sem acesso ao D-Bus do sistema.": [
+  "No access to the system D-Bus.",
+  "Sin acceso al D-Bus del sistema."
+ ],
+ "O pacote devmgr-helper não está instalado.": [
+  "The devmgr-helper package is not installed.",
+  "El paquete devmgr-helper no está instalado."
+ ],
+ "AMD Radeon Vega (integrada)": [
+  "AMD Radeon Vega (integrated)",
+  "AMD Radeon Vega (integrada)"
+ ],
+ "Módulo de demonstração": [
+  "Demo module",
+  "Módulo de demostración"
+ ],
+ "BIOS do computador": [
+  "Computer BIOS",
+  "BIOS del equipo"
+ ],
+ "Fabricante": [
+  "Manufacturer",
+  "Fabricante"
+ ],
+ "Resolução": [
+  "Resolution",
+  "Resolución"
+ ],
+ "componente non-free ativado": [
+  "non-free component enabled",
+  "componente non-free activado"
+ ],
+ "Correções de segurança": [
+  "Security fixes",
+  "Correcciones de seguridad"
+ ],
+ "Dispositivo": [
+  "Device",
+  "Dispositivo"
+ ],
+ "Aguardando autorização…": [
+  "Waiting for authorization…",
+  "Esperando autorización…"
+ ],
+ "Módulo {}": [
+  "Module {}",
+  "Módulo {}"
+ ],
+ "Salvando parâmetros de {}": [
+  "Saving parameters of {}",
+  "Guardando parámetros de {}"
+ ],
+ "Buscando versões…": [
+  "Looking for versions…",
+  "Buscando versiones…"
+ ],
+ "Baixando o código…": [
+  "Downloading the code…",
+  "Descargando el código…"
+ ],
+ "Confira o código. A compilação de teste roda sem internet e sem privilégios.": [
+  "Review the code. The test build runs without internet and without privileges.",
+  "Revise el código. La compilación de prueba se ejecuta sin internet y sin privilegios."
+ ],
+ "Compilar teste": [
+  "Test build",
+  "Compilar prueba"
+ ],
+ "Compilando…": [
+  "Building…",
+  "Compilando…"
+ ],
+ "Adicionando {}": [
+  "Adding {}",
+  "Añadiendo {}"
+ ],
+ "Use só letras sem acento e números: a tela azul usa o teclado americano.": [
+  "Use only unaccented letters and numbers: the blue screen uses the US keyboard layout.",
+  "Use solo letras sin acentos y números: la pantalla azul usa el teclado estadounidense."
+ ],
+ "Trabalhando…": [
+  "Working…",
+  "Trabajando…"
+ ],
+ "Nome": [
+  "Name",
+  "Nombre"
+ ],
+ "Endereço": [
+  "Address",
+  "Dirección"
+ ],
+ "Driver em uso": [
+  "Driver in use",
+  "Controlador en uso"
+ ],
+ "Módulo": [
+  "Module",
+  "Módulo"
+ ],
+ "Desativar {}?": [
+  "Disable {}?",
+  "¿Desactivar {}?"
+ ],
+ "O dispositivo para agora e continua desligado após reiniciar. Se for o seu teclado, mouse ou rede, você perde o acesso por ele. Dá para reativar aqui ou pelo histórico.": [
+  "The device stops now and stays off after a restart. If it is your keyboard, mouse or network, you lose access through it. You can re-enable it here or from the history.",
+  "El dispositivo se detiene ahora y sigue apagado tras reiniciar. Si es su teclado, ratón o red, perderá el acceso por él. Puede reactivarlo aquí o desde el historial."
+ ],
+ "Baixar e revisar": [
+  "Download and review",
+  "Descargar y revisar"
+ ],
+ "Módulos": [
+  "Modules",
+  "Módulos"
+ ],
+ "Licença": [
+  "License",
+  "Licencia"
+ ],
+ "Arquivos": [
+  "Files",
+  "Archivos"
+ ],
+ "Nome curto (ex.: fornecedor)": [
+  "Short name (e.g. vendor)",
+  "Nombre corto (p. ej.: proveedor)"
+ ],
+ "Endereço https": [
+  "https address",
+  "Dirección https"
+ ],
+ "Suite (ex.: trixie)": [
+  "Suite (e.g. trixie)",
+  "Suite (p. ej.: trixie)"
+ ],
+ "Componentes (ex.: main)": [
+  "Components (e.g. main)",
+  "Componentes (p. ej.: main)"
+ ],
+ "Use letras minúsculas, números e hífen no nome.": [
+  "Use lowercase letters, numbers and hyphens in the name.",
+  "Use letras minúsculas, números y guiones en el nombre."
+ ],
+ "O endereço precisa começar com https://.": [
+  "The address must start with https://.",
+  "La dirección debe empezar por https://."
+ ],
+ "Informe a suite.": [
+  "Enter the suite.",
+  "Indique la suite."
+ ],
+ "O Secure Boot só aceita drivers assinados. Este passo cria uma chave deste computador e pede que o firmware confie nela.\n\n1. Crie abaixo uma senha temporária.\n2. Reinicie. Na tela azul, escolha Enroll MOK, Continue e Yes.\n3. Digite a mesma senha e reinicie de novo.": [
+  "Secure Boot only accepts signed drivers. This step creates a key for this computer and asks the firmware to trust it.\n\n1. Create a temporary password below.\n2. Restart. On the blue screen, choose Enroll MOK, Continue and Yes.\n3. Type the same password and restart again.",
+  "Secure Boot solo acepta controladores firmados. Este paso crea una clave de este equipo y pide al firmware que confíe en ella.\n\n1. Cree abajo una contraseña temporal.\n2. Reinicie. En la pantalla azul, elija Enroll MOK, Continue y Yes.\n3. Escriba la misma contraseña y reinicie de nuevo."
+ ],
+ "Falhou: {}": [
+  "Failed: {}",
+  "Falló: {}"
+ ],
+ "Fechar": [
+  "Close",
+  "Cerrar"
+ ],
+ "Descrição": [
+  "Description",
+  "Descripción"
+ ],
+ "Arquivo": [
+  "File",
+  "Archivo"
+ ],
+ "Assinado por": [
+  "Signed by",
+  "Firmado por"
+ ],
+ "Depende de": [
+  "Depends on",
+  "Depende de"
+ ],
+ "Bloquear módulo": [
+  "Block module",
+  "Bloquear módulo"
+ ],
+ "Bloquear {}?": [
+  "Block {}?",
+  "¿Bloquear {}?"
+ ],
+ "O kernel deixa de carregar este módulo sozinho. Os dispositivos que dependem dele param de funcionar após reiniciar. Dá para desfazer pelo histórico.": [
+  "The kernel stops loading this module automatically. Devices that depend on it stop working after a restart. You can undo this from the history.",
+  "El kernel deja de cargar este módulo automáticamente. Los dispositivos que dependen de él dejan de funcionar tras reiniciar. Se puede deshacer desde el historial."
+ ],
+ "Bloquear": [
+  "Block",
+  "Bloquear"
+ ],
+ "Parâmetros de {}": [
+  "Parameters of {}",
+  "Parámetros de {}"
+ ],
+ "Deixe vazio para usar o padrão do driver. Um valor errado pode impedir o dispositivo de funcionar; o histórico desfaz.": [
+  "Leave empty to use the driver default. A wrong value can stop the device from working; the history can undo it.",
+  "Deje vacío para usar el valor predeterminado del controlador. Un valor erróneo puede impedir que el dispositivo funcione; el historial lo deshace."
+ ],
+ "Salvar": [
+  "Save",
+  "Guardar"
+ ],
+ "Aceita GitHub, GitLab e Codeberg. O código vira parte do kernel, com acesso total ao computador: importe só de autores em quem você confia.": [
+  "Accepts GitHub, GitLab and Codeberg. The code becomes part of the kernel, with full access to the computer: only import from authors you trust.",
+  "Admite GitHub, GitLab y Codeberg. El código pasa a formar parte del kernel, con acceso total al equipo: importe solo de autores en los que confíe."
+ ],
+ "Endereço ou dono/repositório": [
+  "Address or owner/repository",
+  "Dirección o propietario/repositorio"
+ ],
+ "Informe o endereço primeiro": [
+  "Enter the address first",
+  "Indique primero la dirección"
+ ],
+ "O repositório está vazio.": [
+  "The repository is empty.",
+  "El repositorio está vacío."
+ ],
+ "O commit fica fixado na instalação": [
+  "The commit is pinned at installation",
+  "El commit queda fijado en la instalación"
+ ],
+ "Revisão": [
+  "Review",
+  "Revisión"
+ ],
+ "Código aberto · {}": [
+  "Open source · {}",
+  "Código abierto · {}"
+ ],
+ "O repositório não tem um; será criado a partir do Makefile": [
+  "The repository has none; it will be created from the Makefile",
+  "El repositorio no tiene uno; se creará a partir del Makefile"
+ ],
+ "Abrir o código": [
+  "Open the code",
+  "Abrir el código"
+ ],
+ "Compilou: {}. Atende: {}.": [
+  "Built: {}. Supports: {}.",
+  "Compilado: {}. Compatible con: {}."
+ ],
+ "Compilou: {}. Nenhum dispositivo deste computador usa este driver, então a instalação não teria efeito agora.": [
+  "Built: {}. No device in this computer uses this driver, so installing it would have no effect now.",
+  "Compilado: {}. Ningún dispositivo de este equipo usa este controlador, así que instalarlo no tendría efecto ahora."
+ ],
+ "Adicionar repositório": [
+  "Add repository",
+  "Añadir repositorio"
+ ],
+ "Copie os dados da página oficial do fornecedor.": [
+  "Copy the details from the vendor's official page.",
+  "Copie los datos de la página oficial del proveedor."
+ ],
+ "Chave de assinatura (.asc)": [
+  "Signing key (.asc)",
+  "Clave de firma (.asc)"
+ ],
+ "Nenhum arquivo": [
+  "No file",
+  "Ningún archivo"
+ ],
+ "Escolher…": [
+  "Choose…",
+  "Elegir…"
+ ],
+ "Adicionar": [
+  "Add",
+  "Añadir"
+ ],
+ "Escolha a chave de assinatura do repositório.": [
+  "Choose the repository's signing key.",
+  "Elija la clave de firma del repositorio."
+ ],
+ "Senha temporária (8 ou mais caracteres)": [
+  "Temporary password (8 or more characters)",
+  "Contraseña temporal (8 o más caracteres)"
+ ],
+ "Repita a senha": [
+  "Repeat the password",
+  "Repita la contraseña"
+ ],
+ "Criar e agendar": [
+  "Create and schedule",
+  "Crear y programar"
+ ],
+ "As senhas não são iguais.": [
+  "The passwords do not match.",
+  "Las contraseñas no coinciden."
+ ],
+ "Registrando a chave MOK": [
+  "Enrolling the MOK key",
+  "Registrando la clave MOK"
+ ],
+ "Reiniciar o computador?": [
+  "Restart the computer?",
+  "¿Reiniciar el equipo?"
+ ],
+ "Salve seu trabalho. Os serviços deste computador ficam fora do ar durante a reinicialização.": [
+  "Save your work. This computer's services are offline during the restart.",
+  "Guarde su trabajo. Los servicios de este equipo quedan fuera de línea durante el reinicio."
+ ],
+ "Desativando": [
+  "Disabling",
+  "Desactivando"
+ ],
+ "Parâmetros…": [
+  "Parameters…",
+  "Parámetros…"
+ ],
+ "não informada": [
+  "not stated",
+  "no indicada"
+ ],
+ "Use de 8 a 64 letras sem acento e números.": [
+  "Use 8 to 64 unaccented letters and numbers.",
+  "Use de 8 a 64 letras sin acentos y números."
+ ],
+ "A chave precisa estar em formato texto (.asc).": [
+  "The key must be in text format (.asc).",
+  "La clave debe estar en formato de texto (.asc)."
+ ],
+ "Chave de assinatura": [
+  "Signing key",
+  "Clave de firma"
+ ],
+ "Bloqueando {}": [
+  "Blocking {}",
+  "Bloqueando {}"
+ ],
+ "{} · em uso: {}": [
+  "{} · in use: {}",
+  "{} · en uso: {}"
+ ],
+ "Valor inválido: {}": [
+  "Invalid value: {}",
+  "Valor no válido: {}"
+ ],
+ "O repositório tem links para fora dele: {}": [
+  "The repository has links pointing outside it: {}",
+  "El repositorio tiene enlaces que apuntan fuera de él: {}"
+ ],
+ "ramo {}": [
+  "branch {}",
+  "rama {}"
+ ],
+ "tag {}": [
+  "tag {}",
+  "etiqueta {}"
+ ],
+ "ver {}": [
+  "see {}",
+  "ver {}"
+ ],
+ "Usa submódulos do Git, que não são baixados.": [
+  "Uses Git submodules, which are not downloaded.",
+  "Usa submódulos de Git, que no se descargan."
+ ],
+ "Faltam os headers do kernel (pacote linux-headers-{}).": [
+  "The kernel headers are missing (package linux-headers-{}).",
+  "Faltan las cabeceras del kernel (paquete linux-headers-{})."
+ ],
+ "{} falhou": [
+  "{} failed",
+  "{} falló"
+ ],
+ "Não consegui ler o repositório. {}": [
+  "Could not read the repository. {}",
+  "No se pudo leer el repositorio. {}"
+ ],
+ "O repositório não tem dkms.conf nem um Makefile de módulo do kernel na raiz, então não dá para instalá-lo automaticamente.": [
+  "The repository has neither a dkms.conf nor a kernel module Makefile at its root, so it cannot be installed automatically.",
+  "El repositorio no tiene dkms.conf ni un Makefile de módulo del kernel en la raíz, así que no se puede instalar automáticamente."
+ ],
+ "Executa scripts próprios como root: {}": [
+  "Runs its own scripts as root: {}",
+  "Ejecuta sus propios scripts como root: {}"
+ ],
+ "A compilação terminou sem gerar nenhum módulo.": [
+  "The build finished without producing any module.",
+  "La compilación terminó sin generar ningún módulo."
+ ],
+ "O dkms.conf não ativa AUTOINSTALL: o driver não será recompilado sozinho em kernels novos.": [
+  "dkms.conf does not enable AUTOINSTALL: the driver will not be rebuilt automatically for new kernels.",
+  "dkms.conf no activa AUTOINSTALL: el controlador no se recompilará solo en kernels nuevos."
+ ],
+ "Instale o pacote bubblewrap para compilar com isolamento.": [
+  "Install the bubblewrap package to build in isolation.",
+  "Instale el paquete bubblewrap para compilar de forma aislada."
+ ],
+ "A compilação falhou. {}": [
+  "The build failed. {}",
+  "La compilación falló. {}"
+ ],
+ "Memória": [
+  "Memory",
+  "Memoria"
+ ],
+ "Memória RAM · {} GiB": [
+  "RAM · {} GiB",
+  "Memoria RAM · {} GiB"
+ ],
+ "Placa-mãe": [
+  "Motherboard",
+  "Placa base"
+ ],
+ "Placa SDIO": [
+  "SDIO card",
+  "Tarjeta SDIO"
+ ],
+ "Dispositivo USB": [
+  "USB device",
+  "Dispositivo USB"
+ ],
+ "Drivers por interface": [
+  "Drivers per interface",
+  "Controladores por interfaz"
+ ],
+ "Tipo": [
+  "Type",
+  "Tipo"
+ ],
+ "Capacidade": [
+  "Capacity",
+  "Capacidad"
+ ],
+ "Microcódigo": [
+  "Microcode",
+  "Microcódigo"
+ ],
+ "Processadores lógicos": [
+  "Logical processors",
+  "Procesadores lógicos"
+ ],
+ "Modelo do computador": [
+  "Computer model",
+  "Modelo del equipo"
+ ],
+ "Versão do BIOS": [
+  "BIOS version",
+  "Versión de la BIOS"
+ ],
+ "Data do BIOS": [
+  "BIOS date",
+  "Fecha de la BIOS"
+ ],
+ "Entrada": [
+  "Input",
+  "Entrada"
+ ],
+ "Bateria": [
+  "Battery",
+  "Batería"
+ ],
+ "Disco": [
+  "Disk",
+  "Disco"
+ ],
+ "Chip de segurança TPM {}": [
+  "TPM {} security chip",
+  "Chip de seguridad TPM {}"
+ ],
+ "Classe": [
+  "Class",
+  "Clase"
+ ],
+ "Fabricante da placa": [
+  "Board vendor",
+  "Fabricante de la placa"
+ ],
+ "Grupo IOMMU": [
+  "IOMMU group",
+  "Grupo IOMMU"
+ ],
+ "Carga": [
+  "Charge",
+  "Carga"
+ ],
+ "Ciclos": [
+  "Cycles",
+  "Ciclos"
+ ],
+ "Driver do kernel": [
+  "Kernel driver",
+  "Controlador del kernel"
+ ],
+ "Programas de apoio": [
+  "Support programs",
+  "Programas de apoyo"
+ ],
+ "Firmware e microcódigo": [
+  "Firmware and microcode",
+  "Firmware y microcódigo"
+ ],
+ "Kernel do Debian": [
+  "Debian kernel",
+  "Kernel de Debian"
+ ],
+ "Disponível": [
+  "Available",
+  "Disponible"
+ ],
+ "Desativado": [
+  "Disabled",
+  "Desactivado"
+ ],
+ "Em uso: {}": [
+  "In use: {}",
+  "En uso: {}"
+ ],
+ "Não requer driver": [
+  "No driver needed",
+  "No requiere controlador"
+ ],
+ "Sem driver": [
+  "No driver",
+  "Sin controlador"
+ ],
+ "Debian 13 (ativa {})": [
+  "Debian 13 (enables {})",
+  "Debian 13 (activa {})"
+ ],
+ "Kernel {} · em uso": [
+  "Kernel {} · in use",
+  "Kernel {} · en uso"
+ ],
+ "Repositório da AMD": [
+  "AMD repository",
+  "Repositorio de AMD"
+ ],
+ "Atual": [
+  "Current",
+  "Actual"
+ ],
+ "Ativo ao reiniciar": [
+  "Active after restart",
+  "Activo al reiniciar"
+ ],
+ "Recomendado": [
+  "Recommended",
+  "Recomendado"
+ ],
+ "Requer {}": [
+  "Requires {}",
+  "Requiere {}"
+ ],
+ "Embutido no kernel": [
+  "Built into the kernel",
+  "Integrado en el kernel"
+ ],
+ "Repositório da NVIDIA": [
+  "NVIDIA repository",
+  "Repositorio de NVIDIA"
+ ],
+ "Driver novo da Intel; experimental nesta placa": [
+  "Intel's new driver; experimental on this card",
+  "Controlador nuevo de Intel; experimental en esta tarjeta"
+ ],
+ "Chave MOK não registrada": [
+  "MOK key not enrolled",
+  "Clave MOK sin registrar"
+ ],
+ "Não assinado": [
+  "Unsigned",
+  "Sin firmar"
+ ],
+ "Repositório extra · v{}": [
+  "Extra repository · v{}",
+  "Repositorio adicional · v{}"
+ ],
+ "GPL e MIT": [
+  "GPL and MIT",
+  "GPL y MIT"
+ ],
+ "Conectado: {}": [
+  "Connected: {}",
+  "Conectado: {}"
+ ],
+ "Há correções sugeridas para o hardware": [
+  "There are suggested hardware fixes",
+  "Hay correcciones sugeridas para el hardware"
+ ],
+ "Driver em uso: {}": [
+  "Driver in use: {}",
+  "Controlador en uso: {}"
+ ],
+ "nvidia (proprietário)": [
+  "nvidia (proprietary)",
+  "nvidia (privativo)"
+ ],
+ "amdgpu da AMD (DKMS)": [
+  "AMD's amdgpu (DKMS)",
+  "amdgpu de AMD (DKMS)"
+ ],
+ "Mesa (OpenGL e Vulkan)": [
+  "Mesa (OpenGL and Vulkan)",
+  "Mesa (OpenGL y Vulkan)"
+ ],
+ "Feito pela AMD para o kernel 6.12; compila por vários minutos e usa muita memória": [
+  "Made by AMD for kernel 6.12; takes several minutes to build and uses a lot of memory",
+  "Hecho por AMD para el kernel 6.12; tarda varios minutos en compilar y usa mucha memoria"
+ ],
+ "Gráficos 3D": [
+  "3D graphics",
+  "Gráficos 3D"
+ ],
+ "Intel Media completo": [
+  "Intel Media (full)",
+  "Intel Media completo"
+ ],
+ "Intel i965 completo": [
+  "Intel i965 (full)",
+  "Intel i965 completo"
+ ],
+ "Luzes e teclas de aparelhos Razer": [
+  "Lights and keys of Razer devices",
+  "Luces y teclas de aparatos Razer"
+ ],
+ "módulo do kernel aberto, bibliotecas proprietárias": [
+  "open kernel module, proprietary libraries",
+  "módulo del kernel abierto, bibliotecas privativas"
+ ],
+ "Vídeo · Intel de 2014 em diante": [
+  "Video · Intel 2014 and later",
+  "Vídeo · Intel desde 2014"
+ ],
+ "Vídeo, mais formatos · 2014 em diante": [
+  "Video, more formats · 2014 and later",
+  "Vídeo, más formatos · desde 2014"
+ ],
+ "Vídeo · Intel até 2019": [
+  "Video · Intel up to 2019",
+  "Vídeo · Intel hasta 2019"
+ ],
+ "Vídeo, mais formatos · até 2019": [
+  "Video, more formats · up to 2019",
+  "Vídeo, más formatos · hasta 2019"
+ ],
+ "binário do fabricante": [
+  "vendor binary",
+  "binario del fabricante"
+ ],
+ "driver aberto, partes da GPU sem código": [
+  "open driver, parts of the GPU without source",
+  "controlador abierto, partes de la GPU sin código"
+ ],
+ "o Bluetooth não funciona sem o BlueZ": [
+  "Bluetooth does not work without BlueZ",
+  "el Bluetooth no funciona sin BlueZ"
+ ],
+ "Senhas de Wi-Fi": [
+  "Wi-Fi passwords",
+  "Contraseñas de Wi-Fi"
+ ],
+ "Regras de rádio": [
+  "Radio rules",
+  "Reglas de radio"
+ ],
+ "Canais e potência por país": [
+  "Channels and power by country",
+  "Canales y potencia por país"
+ ],
+ "sem as regras de rádio do país, o Wi-Fi usa menos canais": [
+  "without the country's radio rules, Wi-Fi uses fewer channels",
+  "sin las reglas de radio del país, el Wi-Fi usa menos canales"
+ ],
+ "Internet móvel": [
+  "Mobile internet",
+  "Internet móvil"
+ ],
+ "o modem não conecta sem o ModemManager": [
+  "the modem cannot connect without ModemManager",
+  "el módem no se conecta sin ModemManager"
+ ],
+ "Servidor de som": [
+  "Sound server",
+  "Servidor de sonido"
+ ],
+ "Perfis ALSA": [
+  "ALSA profiles",
+  "Perfiles ALSA"
+ ],
+ "Entradas e saídas de som": [
+  "Sound inputs and outputs",
+  "Entradas y salidas de sonido"
+ ],
+ "Impressão": [
+  "Printing",
+  "Impresión"
+ ],
+ "não há serviço de impressão instalado": [
+  "no printing service is installed",
+  "no hay servicio de impresión instalado"
+ ],
+ "IPP por USB": [
+  "IPP over USB",
+  "IPP por USB"
+ ],
+ "Impressoras e scanners sem driver próprio": [
+  "Driverless printers and scanners",
+  "Impresoras y escáneres sin controlador propio"
+ ],
+ "Impressoras HP": [
+  "HP printers",
+  "Impresoras HP"
+ ],
+ "o suporte da HP não está instalado": [
+  "HP support is not installed",
+  "el soporte de HP no está instalado"
+ ],
+ "Impressoras laser Brother": [
+  "Brother laser printers",
+  "Impresoras láser Brother"
+ ],
+ "Impressoras laser Samsung e Xerox": [
+  "Samsung and Xerox laser printers",
+  "Impresoras láser Samsung y Xerox"
+ ],
+ "Impressoras Epson": [
+  "Epson printers",
+  "Impresoras Epson"
+ ],
+ "Várias marcas de impressora": [
+  "Several printer brands",
+  "Varias marcas de impresora"
+ ],
+ "Scanner de multifuncionais": [
+  "Multifunction scanners",
+  "Escáner de multifunciones"
+ ],
+ "Leitor de digital": [
+  "Fingerprint reader",
+  "Lector de huellas"
+ ],
+ "o leitor de digital não tem programa instalado": [
+  "the fingerprint reader has no software installed",
+  "el lector de huellas no tiene programa instalado"
+ ],
+ "Leitor de cartão": [
+  "Card reader",
+  "Lector de tarjetas"
+ ],
+ "o leitor de cartão não tem serviço instalado": [
+  "the card reader has no service installed",
+  "el lector de tarjetas no tiene servicio instalado"
+ ],
+ "Ferramentas V4L": [
+  "V4L tools",
+  "Herramientas V4L"
+ ],
+ "Ajustes da câmera": [
+  "Camera settings",
+  "Ajustes de la cámara"
+ ],
+ "Aparelhos Logitech sem fio": [
+  "Logitech wireless devices",
+  "Aparatos inalámbricos Logitech"
+ ],
+ "Botões e DPI de mouses": [
+  "Mouse buttons and DPI",
+  "Botones y DPI de ratones"
+ ],
+ "Regras de controles": [
+  "Controller rules",
+  "Reglas de mandos"
+ ],
+ "Controles de jogo": [
+  "Game controllers",
+  "Mandos de juego"
+ ],
+ "Mesas digitalizadoras": [
+  "Drawing tablets",
+  "Tabletas digitalizadoras"
+ ],
+ "Saúde e firmware de SSD NVMe": [
+  "NVMe SSD health and firmware",
+  "Salud y firmware de SSD NVMe"
+ ],
+ "Saúde dos discos (SMART)": [
+  "Disk health (SMART)",
+  "Salud de los discos (SMART)"
+ ],
+ "Controle térmico Intel": [
+  "Intel thermal control",
+  "Control térmico Intel"
+ ],
+ "Perfis de energia": [
+  "Power profiles",
+  "Perfiles de energía"
+ ],
+ "Desempenho ou economia": [
+  "Performance or power saving",
+  "Rendimiento o ahorro"
+ ],
+ "Economia de bateria": [
+  "Battery saving",
+  "Ahorro de batería"
+ ],
+ "Temperatura e ventoinhas": [
+  "Temperature and fans",
+  "Temperatura y ventiladores"
+ ],
+ "Atualiza BIOS, SSD e docks": [
+  "Updates BIOS, SSD and docks",
+  "Actualiza BIOS, SSD y bases"
+ ],
+ "Ferramentas TPM": [
+  "TPM tools",
+  "Herramientas TPM"
+ ],
+ "Chip de segurança": [
+  "Security chip",
+  "Chip de seguridad"
+ ],
+ "Autoriza aparelhos Thunderbolt": [
+  "Authorizes Thunderbolt devices",
+  "Autoriza aparatos Thunderbolt"
+ ],
+ "aparelhos Thunderbolt não são autorizados sem o bolt": [
+  "Thunderbolt devices are not authorized without bolt",
+  "los aparatos Thunderbolt no se autorizan sin bolt"
+ ],
+ "Brilho e ajustes do monitor": [
+  "Monitor brightness and settings",
+  "Brillo y ajustes del monitor"
+ ],
+ "Código aberto": [
+  "Open source",
+  "Código abierto"
+ ],
+ "Proprietário": [
+  "Proprietary",
+  "Privativo"
+ ],
+ "Misto": [
+  "Mixed",
+  "Mixto"
+ ],
+ "Licença não informada": [
+  "License not stated",
+  "Licencia no indicada"
+ ],
+ "GPL e outras": [
+  "GPL and others",
+  "GPL y otras"
+ ],
+ "Desfeito: {}": [
+  "Undone: {}",
+  "Deshecho: {}"
+ ],
+ "{} agora usa {}.{}": [
+  "{} now uses {}.{}",
+  "{} ahora usa {}.{}"
+ ],
+ "{} bloqueado. Reinicie para aplicar.": [
+  "{} blocked. Restart to apply.",
+  "{} bloqueado. Reinicie para aplicar."
+ ],
+ "Parâmetros de {} salvos. Reinicie para aplicar.": [
+  "Parameters of {} saved. Restart to apply.",
+  "Parámetros de {} guardados. Reinicie para aplicar."
+ ],
+ "{} instalado.": [
+  "{} installed.",
+  "{} instalado."
+ ],
+ "Removido: {}.": [
+  "Removed: {}.",
+  "Quitado: {}."
+ ],
+ "repositório da {}{}": [
+  "{}{} repository",
+  "repositorio de {}{}"
+ ],
+ "repositório da {} ativado": [
+  "{} repository enabled",
+  "repositorio de {} activado"
+ ],
+ "repositório da {} desativado": [
+  "{} repository disabled",
+  "repositorio de {} desactivado"
+ ],
+ "Repositório da {} ativado.": [
+  "{} repository enabled.",
+  "Repositorio de {} activado."
+ ],
+ "Repositório da {} desativado.": [
+  "{} repository disabled.",
+  "Repositorio de {} desactivado."
+ ],
+ "Repositório {} adicionado.": [
+  "Repository {} added.",
+  "Repositorio {} añadido."
+ ],
+ "Repositório {} removido.": [
+  "Repository {} removed.",
+  "Repositorio {} quitado."
+ ],
+ "{} {} instalado via DKMS.": [
+  "{} {} installed via DKMS.",
+  "{} {} instalado mediante DKMS."
+ ],
+ "{} {} removido.": [
+  "{} {} removed.",
+  "{} {} quitado."
+ ],
+ "{} {} compilado para o kernel em uso.": [
+  "{} {} built for the running kernel.",
+  "{} {} compilado para el kernel en uso."
+ ],
+ "devmgr {} instalado.": [
+  "devmgr {} installed.",
+  "devmgr {} instalado."
+ ],
+ "Chave agendada. Reinicie e escolha 'Enroll MOK' na tela azul.": [
+  "Key scheduled. Restart and choose 'Enroll MOK' on the blue screen.",
+  "Clave programada. Reinicie y elija 'Enroll MOK' en la pantalla azul."
+ ],
+ "Ligando {} em {}": [
+  "Binding {} to {}",
+  "Enlazando {} con {}"
+ ],
+ "Desligando {} de {}": [
+  "Unbinding {} from {}",
+  "Desenlazando {} de {}"
+ ],
+ "{} não aceitou o dispositivo{}. Driver em uso agora: {}.": [
+  "{} rejected the device{}. Driver now in use: {}.",
+  "{} no aceptó el dispositivo{}. Controlador en uso ahora: {}."
+ ],
+ "{} não aceitou o dispositivo; voltando para {}": [
+  "{} rejected the device; going back to {}",
+  "{} no aceptó el dispositivo; volviendo a {}"
+ ],
+ "{} será usado após reiniciar.": [
+  "{} will be used after a restart.",
+  "{} se usará tras reiniciar."
+ ],
+ "Vale até reconectar o dispositivo ou reiniciar.": [
+  "Lasts until the device is reconnected or the computer restarts.",
+  "Dura hasta reconectar el dispositivo o reiniciar."
+ ],
+ " Vale até reconectar o dispositivo ou reiniciar.": [
+  " Lasts until the device is reconnected or the computer restarts.",
+  " Dura hasta reconectar el dispositivo o reiniciar."
+ ],
+ "blacklist do módulo {}": [
+  "blacklist of module {}",
+  "bloqueo del módulo {}"
+ ],
+ "parâmetros de {}: {}": [
+  "parameters of {}: {}",
+  "parámetros de {}: {}"
+ ],
+ "padrão": [
+  "default",
+  "predeterminado"
+ ],
+ "instalação de {}": [
+  "installation of {}",
+  "instalación de {}"
+ ],
+ "remoção de {}": [
+  "removal of {}",
+  "eliminación de {}"
+ ],
+ "componente {} ativado": [
+  "{} component enabled",
+  "componente {} activado"
+ ],
+ "componente {} desativado": [
+  "{} component disabled",
+  "componente {} desactivado"
+ ],
+ "{} ativado.": [
+  "{} enabled.",
+  "{} activado."
+ ],
+ "{} desativado.": [
+  "{} disabled.",
+  "{} desactivado."
+ ],
+ "{} reativado.": [
+  "{} re-enabled.",
+  "{} reactivado."
+ ],
+ "{} desativado": [
+  "{} disabled",
+  "{} desactivado"
+ ],
+ "{} reativado": [
+  "{} re-enabled",
+  "{} reactivado"
+ ],
+ "repositório {} adicionado": [
+  "repository {} added",
+  "repositorio {} añadido"
+ ],
+ "repositório {} removido": [
+  "repository {} removed",
+  "repositorio {} quitado"
+ ],
+ "{} {} importado de {}": [
+  "{} {} imported from {}",
+  "{} {} importado de {}"
+ ],
+ "{} {} removido do DKMS": [
+  "{} {} removed from DKMS",
+  "{} {} quitado de DKMS"
+ ],
+ "Baixando a versão {} de github.com/{}": [
+  "Downloading version {} from github.com/{}",
+  "Descargando la versión {} de github.com/{}"
+ ],
+ "atualização do devmgr para {}": [
+  "devmgr update to {}",
+  "actualización de devmgr a {}"
+ ],
+ "registro da chave MOK agendado": [
+  "MOK key enrollment scheduled",
+  "registro de la clave MOK programado"
+ ],
+ "'{} {}' falhou: {}": [
+  "'{} {}' failed: {}",
+  "'{} {}' falló: {}"
+ ],
+ "Alteração não encontrada no histórico.": [
+  "Change not found in the history.",
+  "Cambio no encontrado en el historial."
+ ],
+ "Esta alteração já foi desfeita.": [
+  "This change has already been undone.",
+  "Este cambio ya se deshizo."
+ ],
+ "Esta alteração não pode ser desfeita automaticamente.": [
+  "This change cannot be undone automatically.",
+  "Este cambio no se puede deshacer automáticamente."
+ ],
+ "Desfaça antes a alteração mais recente: {}": [
+  "Undo the most recent change first: {}",
+  "Deshaga primero el cambio más reciente: {}"
+ ],
+ "Dispositivo {} não encontrado.": [
+  "Device {} not found.",
+  "Dispositivo {} no encontrado."
+ ],
+ "Há um disco em uso neste dispositivo. A troca foi recusada porque derrubaria o sistema.": [
+  "A disk on this device is in use. The change was refused because it would bring the system down.",
+  "Hay un disco en uso en este dispositivo. El cambio se rechazó porque tumbaría el sistema."
+ ],
+ "{} já está em uso.": [
+  "{} is already in use.",
+  "{} ya está en uso."
+ ],
+ "{}: {} → {} (ao reiniciar)": [
+  "{}: {} → {} (on restart)",
+  "{}: {} → {} (al reiniciar)"
+ ],
+ "{} não registra um driver {}.": [
+  "{} does not register a {} driver.",
+  "{} no registra un controlador {}."
+ ],
+ "{} foi removido; {} volta ao driver padrão ao reiniciar": [
+  "{} was removed; {} goes back to the default driver on restart",
+  "{} se quitó; {} vuelve al controlador predeterminado al reiniciar"
+ ],
+ "{} já está bloqueado.": [
+  "{} is already blocked.",
+  "{} ya está bloqueado."
+ ],
+ "{} já está ativo.": [
+  "{} is already enabled.",
+  "{} ya está activo."
+ ],
+ "{} já está desativado.": [
+  "{} is already disabled.",
+  "{} ya está desactivado."
+ ],
+ "Os parâmetros já estão assim.": [
+  "The parameters are already set this way.",
+  "Los parámetros ya están así."
+ ],
+ "Concluindo uma instalação de pacotes interrompida": [
+  "Finishing an interrupted package installation",
+  "Terminando una instalación de paquetes interrumpida"
+ ],
+ "O kernel a remover está em uso. Reinicie, escolha o kernel anterior em 'Opções avançadas' no menu de inicialização e desfaça de novo.": [
+  "The kernel to be removed is running. Restart, pick the previous kernel under 'Advanced options' in the boot menu and undo again.",
+  "El kernel que se va a quitar está en uso. Reinicie, elija el kernel anterior en 'Opciones avanzadas' del menú de arranque y deshaga de nuevo."
+ ],
+ "Nenhum pacote informado.": [
+  "No package given.",
+  "No se indicó ningún paquete."
+ ],
+ "O kernel em uso não pode ser removido.": [
+  "The running kernel cannot be removed.",
+  "El kernel en uso no se puede quitar."
+ ],
+ "A lista de pacotes mudou desde a confirmação. Tente de novo.": [
+  "The package list changed since you confirmed. Try again.",
+  "La lista de paquetes cambió desde la confirmación. Inténtelo de nuevo."
+ ],
+ "Os pacotes já estão nessas versões.": [
+  "The packages are already at these versions.",
+  "Los paquetes ya están en esas versiones."
+ ],
+ "A remoção afetaria outros pacotes ({}) e foi cancelada.": [
+  "The removal would affect other packages ({}) and was cancelled.",
+  "La eliminación afectaría a otros paquetes ({}) y se canceló."
+ ],
+ "Não consegui identificar a versão do Debian.": [
+  "Could not identify the Debian version.",
+  "No se pudo identificar la versión de Debian."
+ ],
+ "Componente desconhecido.": [
+  "Unknown component.",
+  "Componente desconocido."
+ ],
+ "{} não foi ativado por este aplicativo; edite os arquivos em /etc/apt para desativá-lo.": [
+  "{} was not enabled by this application; edit the files in /etc/apt to disable it.",
+  "{} no lo activó esta aplicación; edite los archivos de /etc/apt para desactivarlo."
+ ],
+ "Fabricante desconhecido.": [
+  "Unknown vendor.",
+  "Fabricante desconocido."
+ ],
+ "Versão desconhecida.": [
+  "Unknown version.",
+  "Versión desconocida."
+ ],
+ "Este repositório só foi conferido no Debian 13.": [
+  "This repository was only verified on Debian 13.",
+  "Este repositorio solo se ha comprobado en Debian 13."
+ ],
+ "O repositório da {} não está ativo.": [
+  "The {} repository is not enabled.",
+  "El repositorio de {} no está activo."
+ ],
+ "Informe os componentes, ou uma suite terminada em '/' sem componentes.": [
+  "Enter the components, or a suite ending in '/' without components.",
+  "Indique los componentes, o una suite terminada en '/' sin componentes."
+ ],
+ "A chave deve ser uma chave pública PGP em formato texto (.asc).": [
+  "The key must be a PGP public key in text format (.asc).",
+  "La clave debe ser una clave pública PGP en formato de texto (.asc)."
+ ],
+ "Já existe um repositório chamado {}.": [
+  "A repository called {} already exists.",
+  "Ya existe un repositorio llamado {}."
+ ],
+ "{} não foi adicionado por este aplicativo.": [
+  "{} was not added by this application.",
+  "{} no lo añadió esta aplicación."
+ ],
+ "O código baixado não corresponde ao commit pedido.": [
+  "The downloaded code does not match the requested commit.",
+  "El código descargado no corresponde al commit pedido."
+ ],
+ "Instale os headers do kernel (linux-headers-{}).": [
+  "Install the kernel headers (linux-headers-{}).",
+  "Instale las cabeceras del kernel (linux-headers-{})."
+ ],
+ "{} {} não está no DKMS.": [
+  "{} {} is not in DKMS.",
+  "{} {} no está en DKMS."
+ ],
+ "Este driver veio de um pacote do APT. Remova o pacote.": [
+  "This driver came from an APT package. Remove the package.",
+  "Este controlador vino de un paquete de APT. Quite el paquete."
+ ],
+ "A versão {} não é mais nova que a instalada ({}).": [
+  "Version {} is not newer than the installed one ({}).",
+  "La versión {} no es más nueva que la instalada ({})."
+ ],
+ "Use de 8 a 64 caracteres, sem espaços nem acentos.": [
+  "Use 8 to 64 characters, without spaces or accents.",
+  "Use de 8 a 64 caracteres, sin espacios ni acentos."
+ ],
+ "Este computador não iniciou em modo UEFI.": [
+  "This computer did not boot in UEFI mode.",
+  "Este equipo no arrancó en modo UEFI."
+ ],
+ "Faltou memória, provavelmente ao compilar o driver. Feche outros programas ou aumente a memória de troca (swap) e tente de novo.": [
+  "Out of memory, probably while building the driver. Close other programs or add swap space and try again.",
+  "Faltó memoria, probablemente al compilar el controlador. Cierre otros programas o amplíe la memoria de intercambio (swap) e inténtelo de nuevo."
+ ],
+ "Esta versão do driver não compila no kernel {}. Escolha outra versão.": [
+  "This driver version does not build on kernel {}. Choose another version.",
+  "Esta versión del controlador no compila en el kernel {}. Elija otra versión."
+ ],
+ "Não consegui ler o ID do dispositivo.": [
+  "Could not read the device ID.",
+  "No se pudo leer el ID del dispositivo."
+ ],
+ "{} faz parte do kernel e não pode ser bloqueado.": [
+  "{} is part of the kernel and cannot be blocked.",
+  "{} forma parte del kernel y no se puede bloquear."
+ ],
+ "Há um disco em uso neste dispositivo. Desativá-lo derrubaria o sistema.": [
+  "A disk on this device is in use. Disabling it would bring the system down.",
+  "Hay un disco en uso en este dispositivo. Desactivarlo tumbaría el sistema."
+ ],
+ "Vídeo e partes básicas da placa-mãe não podem ser desativados aqui.": [
+  "Video and core motherboard parts cannot be disabled here.",
+  "El vídeo y las partes básicas de la placa base no se pueden desactivar aquí."
+ ],
+ "Desativar um hub desligaria tudo o que está ligado nele.": [
+  "Disabling a hub would turn off everything connected to it.",
+  "Desactivar un concentrador apagaría todo lo conectado a él."
+ ],
+ "{} não tem o parâmetro {}.": [
+  "{} has no parameter {}.",
+  "{} no tiene el parámetro {}."
+ ],
+ "Fixação de versão inválida.": [
+  "Invalid version pin.",
+  "Fijación de versión no válida."
+ ],
+ "A instalação falhou; voltando aos pacotes anteriores": [
+  "The installation failed; going back to the previous packages",
+  "La instalación falló; volviendo a los paquetes anteriores"
+ ],
+ "{} Os pacotes anteriores foram restaurados.": [
+  "{} The previous packages were restored.",
+  "{} Se restauraron los paquetes anteriores."
+ ],
+ "{} {} já está instalado. Remova-o antes.": [
+  "{} {} is already installed. Remove it first.",
+  "{} {} ya está instalado. Quítelo antes."
+ ],
+ "{} {} já foi importado. Remova essa versão em Drivers DKMS antes.": [
+  "{} {} was already imported. Remove that version under DKMS drivers first.",
+  "{} {} ya se importó. Quite antes esa versión en Controladores DKMS."
+ ],
+ "Outra placa já usa esta escolha. Desfaça a dela antes.": [
+  "Another card already uses this choice. Undo that one first.",
+  "Otra tarjeta ya usa esta opción. Deshaga antes la suya."
+ ],
+ "Outra placa também usa {}, e bloqueá-lo deixaria essa placa sem driver.": [
+  "Another card also uses {}, and blocking it would leave that card without a driver.",
+  "Otra tarjeta también usa {}, y bloquearlo la dejaría sin controlador."
+ ],
+ "O kernel recusou: {}": [
+  "The kernel refused: {}",
+  "El kernel lo rechazó: {}"
+ ],
+ "{} {} saiu do repositório; usando a cópia baixada antes": [
+  "{} {} left the repository; using the copy downloaded earlier",
+  "{} {} salió del repositorio; usando la copia descargada antes"
+ ],
+ "{} {} saiu do repositório; usando a versão atual dele": [
+  "{} {} left the repository; using its current version",
+  "{} {} salió del repositorio; usando su versión actual"
+ ],
+ "Repositório sem dkms.conf e sem lista de módulos.": [
+  "Repository without dkms.conf and without a module list.",
+  "Repositorio sin dkms.conf y sin lista de módulos."
+ ],
+ "{} não é o pacote esperado. Nada foi instalado.": [
+  "{} is not the expected package. Nothing was installed.",
+  "{} no es el paquete esperado. No se instaló nada."
+ ],
+ "{} controla um disco em uso e não pode ser bloqueado.": [
+  "{} controls a disk in use and cannot be blocked.",
+  "{} controla un disco en uso y no se puede bloquear."
+ ],
+ "{} A volta automática também falhou: {}": [
+  "{} The automatic rollback also failed: {}",
+  "{} La reversión automática también falló: {}"
+ ],
+ "Versão inválida: {}": [
+  "Invalid version: {}",
+  "Versión no válida: {}"
+ ],
+ "Endereço de atualização não permitido.": [
+  "Update address not allowed.",
+  "Dirección de actualización no permitida."
+ ],
+ "O arquivo de atualização é grande demais.": [
+  "The update file is too large.",
+  "El archivo de actualización es demasiado grande."
+ ],
+ "O download foi redirecionado para um endereço não permitido.": [
+  "The download was redirected to a disallowed address.",
+  "La descarga se redirigió a una dirección no permitida."
+ ],
+ "Não consegui acessar o GitHub: {}": [
+  "Could not reach GitHub: {}",
+  "No se pudo acceder a GitHub: {}"
+ ],
+ "A versão {} não publica a soma de {}.": [
+  "Version {} does not publish the checksum of {}.",
+  "La versión {} no publica la suma de {}."
+ ],
+ "A soma SHA-256 de {} não confere. Nada foi instalado.": [
+  "The SHA-256 checksum of {} does not match. Nothing was installed.",
+  "La suma SHA-256 de {} no coincide. No se instaló nada."
+ ],
+ "{} inválido: {}": [
+  "Invalid {}: {}",
+  "{} no válido: {}"
+ ],
+ "Use um endereço https do GitHub, GitLab ou Codeberg.": [
+  "Use an https address from GitHub, GitLab or Codeberg.",
+  "Use una dirección https de GitHub, GitLab o Codeberg."
+ ],
+ "dkms.conf sem PACKAGE_NAME válido.": [
+  "dkms.conf without a valid PACKAGE_NAME.",
+  "dkms.conf sin un PACKAGE_NAME válido."
+ ],
+ "dkms.conf sem PACKAGE_VERSION fixo e válido.": [
+  "dkms.conf without a fixed, valid PACKAGE_VERSION.",
+  "dkms.conf sin un PACKAGE_VERSION fijo y válido."
+ ],
+ "Chave do repositório {} não encontrada.": [
+  "Key of the {} repository not found.",
+  "No se encontró la clave del repositorio de {}."
+ ],
+ "Autorização negada.": [
+  "Authorization denied.",
+  "Autorización denegada."
+ ],
+ "Outra alteração está em andamento.": [
+  "Another change is in progress.",
+  "Hay otro cambio en curso."
+ ],
+ "Revisão do chip": [
+  "Chip revision",
+  "Revisión del chip"
+ ],
+ "Licença: {}": [
+  "License: {}",
+  "Licencia: {}"
+ ],
+ "Parâmetro": [
+  "parameter",
+  "parámetro"
+ ],
+ "Pacote": [
+  "package",
+  "paquete"
+ ],
+ "Componente": [
+  "component",
+  "componente"
+ ],
+ "Suite": [
+  "Suite",
+  "Suite"
+ ],
+ "Endereço (use https)": [
+  "address (use https)",
+  "dirección (use https)"
+ ]
+}
