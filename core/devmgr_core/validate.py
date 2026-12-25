@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Validação de entrada e leitura estática de dkms.conf.
 
 O helper roda como root: tudo o que chega da interface passa por aqui.

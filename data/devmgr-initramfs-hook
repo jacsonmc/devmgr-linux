@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
 # Leva as escolhas de driver do devmgr para o initramfs, onde alguns
 # dispositivos já recebem driver. Instalar em /usr/share/initramfs-tools/hooks/
 PREREQ=""

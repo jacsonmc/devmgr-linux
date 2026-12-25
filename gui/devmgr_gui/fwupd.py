@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Firmware gravado nos aparelhos (BIOS, SSD, docks), pelo fwupd e o catálogo LVFS.
 
 O fwupd confere a assinatura e pede a senha por conta própria; este módulo só lê o

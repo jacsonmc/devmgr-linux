@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Testes sem privilégios: python3 -m pytest tests"""
 import json
 import os

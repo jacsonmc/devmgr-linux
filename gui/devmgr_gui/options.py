@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Monta as opções de driver de cada dispositivo."""
 from __future__ import annotations
 

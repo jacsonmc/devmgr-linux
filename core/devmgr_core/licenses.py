@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Classificação de licenças: aberto, proprietário ou misto."""
 from __future__ import annotations
 

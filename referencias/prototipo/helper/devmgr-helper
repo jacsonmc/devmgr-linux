@@ -1,0 +1,150 @@
+#!/usr/bin/python3
+"""Helper privilegiado: serviço D-Bus de sistema, roda como root.
+
+Cada método verifica a autorização no Polkit antes de agir.
+Instalado pelo pacote devmgr-helper (.deb), nunca dentro do AppImage.
+"""
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+from gi.repository import Gio, GLib
+
+BUS_NAME = "org.devmgr.Helper"
+OBJ_PATH = "/org/devmgr/Helper"
+VERSION = "0.1.0"
+
+XML = """
+<node>
+  <interface name="org.devmgr.Helper">
+    <method name="Version"><arg type="s" direction="out"/></method>
+    <method name="BindDriver">
+      <arg name="address" type="s" direction="in"/>
+      <arg name="driver" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Blacklist">
+      <arg name="module" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="InstallDkmsFromGit">
+      <arg name="url" type="s" direction="in"/>
+      <arg name="commit" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+  </interface>
+</node>"""
+
+ACTIONS = {
+    "BindDriver": "org.devmgr.bind-driver",
+    "Blacklist": "org.devmgr.blacklist",
+    "InstallDkmsFromGit": "org.devmgr.install-dkms",
+}
+
+# Validação estrita de entrada: nada chega ao shell sem passar por aqui.
+RE_PCI = re.compile(r"^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]$")
+RE_MOD = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
+RE_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+RE_GIT = re.compile(r"^https://github\.com/[\w.\-]+/[\w.\-]+(\.git)?$")
+BACKUP_DIR = "/var/lib/devmgr/backup"
+
+
+def check_auth(conn, sender, action):
+    """Pergunta ao Polkit se o chamador pode executar a ação (pede senha se preciso)."""
+    subject = GLib.Variant("(sa{sv})", ("system-bus-name",
+                                        {"name": GLib.Variant("s", sender)}))
+    res = conn.call_sync(
+        "org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
+        "org.freedesktop.PolicyKit1.Authority", "CheckAuthorization",
+        GLib.Variant("((sa{sv})sa{ss}us)", (subject.unpack(), action, {}, 1, "")),
+        GLib.VariantType("((bba{ss}))"), Gio.DBusCallFlags.NONE, 600_000, None)
+    authorized = res.unpack()[0][0]
+    if not authorized:
+        raise PermissionError("Não autorizado pelo Polkit.")
+
+
+def bind_driver(address, driver):
+    if not RE_PCI.match(address) or not RE_MOD.match(driver):
+        raise ValueError("Parâmetros inválidos.")
+    dev = f"/sys/bus/pci/devices/{address}"
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    current = os.path.join(dev, "driver")
+    if os.path.islink(current):
+        old = os.path.basename(os.readlink(current))
+        with open(f"{BACKUP_DIR}/{address}", "w") as f:   # para rollback
+            f.write(old)
+        with open(os.path.join(current, "unbind"), "w") as f:
+            f.write(address)
+    subprocess.run(["modprobe", driver], check=True)
+    with open(os.path.join(dev, "driver_override"), "w") as f:
+        f.write(driver)
+    with open("/sys/bus/pci/drivers_probe", "w") as f:
+        f.write(address)
+    return f"{address} agora usa {driver}"
+
+
+def blacklist(module):
+    if not RE_MOD.match(module):
+        raise ValueError("Nome de módulo inválido.")
+    path = f"/etc/modprobe.d/devmgr-blacklist-{module}.conf"
+    with open(path, "w") as f:
+        f.write(f"# Gerado pelo devmgr\nblacklist {module}\n")
+    subprocess.run(["update-initramfs", "-u"], check=False)
+    return f"{module} bloqueado ({path}). Reinicie para aplicar."
+
+
+def install_dkms_from_git(url, commit):
+    if not RE_GIT.match(url) or not RE_COMMIT.match(commit):
+        raise ValueError("URL do GitHub ou hash de commit inválido.")
+    work = tempfile.mkdtemp(prefix="devmgr-")
+    try:
+        subprocess.run(["git", "clone", "--no-checkout", url, work], check=True)
+        subprocess.run(["git", "-C", work, "checkout", "--detach", commit], check=True)
+        conf = os.path.join(work, "dkms.conf")
+        if not os.path.exists(conf):
+            raise RuntimeError("Repositório sem dkms.conf; não é um pacote DKMS.")
+        meta = dict(re.findall(r'^(PACKAGE_NAME|PACKAGE_VERSION)="?([^"\n]+)"?',
+                               open(conf).read(), re.M))
+        name, ver = meta.get("PACKAGE_NAME"), meta.get("PACKAGE_VERSION")
+        if not (name and ver and RE_MOD.match(name)):
+            raise RuntimeError("dkms.conf sem PACKAGE_NAME/PACKAGE_VERSION válidos.")
+        dest = f"/usr/src/{name}-{ver}"
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(work, dest, ignore=shutil.ignore_patterns(".git"))
+        # TODO: compilar antes em sandbox (bwrap) e assinar para Secure Boot (MOK).
+        subprocess.run(["dkms", "install", f"{name}/{ver}"], check=True)
+        return f"{name} {ver} instalado via DKMS."
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def on_call(conn, sender, path, iface, method, params, invocation):
+    try:
+        if method == "Version":
+            result = VERSION
+        else:
+            check_auth(conn, sender, ACTIONS[method])
+            fn = {"BindDriver": bind_driver, "Blacklist": blacklist,
+                  "InstallDkmsFromGit": install_dkms_from_git}[method]
+            result = fn(*params.unpack())
+        invocation.return_value(GLib.Variant("(s)", (result,)))
+    except Exception as e:  # noqa: BLE001
+        invocation.return_dbus_error("org.devmgr.Helper.Error", str(e))
+
+
+def main():
+    node = Gio.DBusNodeInfo.new_for_xml(XML)
+    loop = GLib.MainLoop()
+
+    def on_bus(conn, _name):
+        conn.register_object(OBJ_PATH, node.interfaces[0], on_call, None, None)
+
+    Gio.bus_own_name(Gio.BusType.SYSTEM, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
+                     on_bus, None, lambda *_: loop.quit())
+    loop.run()
+
+
+if __name__ == "__main__":
+    main()

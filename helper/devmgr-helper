@@ -1,4 +1,5 @@
 #!/usr/bin/python3 -I
+# SPDX-License-Identifier: LGPL-2.1-only
 """Helper privilegiado: serviço D-Bus de sistema, roda como root.
 
 Cada método pede autorização ao Polkit antes de agir. As operações ficam em

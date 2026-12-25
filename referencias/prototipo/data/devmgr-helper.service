@@ -1,0 +1,10 @@
+# Instalar em /usr/lib/systemd/system/
+[Unit]
+Description=Device Manager privileged helper
+
+[Service]
+Type=dbus
+BusName=org.devmgr.Helper
+ExecStart=/usr/libexec/devmgr-helper
+ProtectHome=read-only
+PrivateTmp=yes

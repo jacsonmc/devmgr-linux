@@ -10,3 +10,9 @@ License: LGPL-2.1
  .
  It is distributed WITHOUT ANY WARRANTY. On Debian systems, the full text
  of the license is in /usr/share/common-licenses/LGPL-2.1.
+
+Files: data/keys/*.asc
+Copyright: NVIDIA Corporation; Advanced Micro Devices, Inc.
+License: vendor-public-keys
+ Public signing keys published by the vendors, included unmodified to verify
+ their APT repositories. Not covered by the project license.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Consulta aos pacotes do APT, sem privilégios."""
 from __future__ import annotations
 

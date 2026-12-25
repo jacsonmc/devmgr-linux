@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Junta hardware, APT, DKMS e histórico em um estado para a janela."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Detecção de hardware sem privilégios, lendo /sys e /proc."""
 from __future__ import annotations
 

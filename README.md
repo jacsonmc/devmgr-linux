@@ -1,9 +1,25 @@
 # devmgr: Gerenciador de Dispositivos e Drivers para Debian 13
 
-Mostra o hardware instalado e deixa escolher o driver de cada dispositivo: módulos
-do kernel, pacotes do Debian, repositórios extras ou código-fonte do GitHub, GitLab
-e Codeberg. Toda alteração entra no histórico e pode ser desfeita, exceto o registro
-da chave MOK.
+Aplicativo gráfico que mostra o hardware instalado e deixa escolher o driver de cada
+dispositivo: módulos do kernel, pacotes do Debian, repositórios extras ou código-fonte do
+GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem ser desfeitas
+(exceto o registro da chave MOK e a gravação de firmware).
+
+![Janela principal (modo de demonstração)](telas/01-dispositivos.png)
+
+> **Estado:** versão 0.3.1, inicial. Os testes de desenvolvimento foram feitos em máquina
+> virtual e contêineres. O programa altera drivers como root: tenha backup e use por sua
+> conta e risco.
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [Instalação](docs/INSTALACAO.md) | requisitos, pacotes prontos, compilação e remoção |
+| [Guia de uso](docs/GUIA-DE-USO.md) | cada tela do programa, com capturas |
+| [Arquitetura](docs/ARQUITETURA.md) | diagramas de funcionamento e segurança |
+| [Referências](docs/REFERENCIAS.md) | base do projeto, componentes e créditos |
+| [Pacotes para baixar](https://github.com/jacsonmc/devmgr-linux/releases/latest) | arquivos `.deb` e somas SHA-256 |
 
 ## Instalar
 
@@ -131,4 +147,5 @@ sh packaging/build-appimage.sh      # opcional; requer o appimagetool
 
 ## Licença
 
-[GNU LGPL 2.1](LICENSE).
+[GNU LGPL 2.1](LICENSE) (`LGPL-2.1-only`). As chaves públicas em `data/keys/` pertencem
+aos fabricantes; veja [Referências](docs/REFERENCIAS.md).

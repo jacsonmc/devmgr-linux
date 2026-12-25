@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Repositórios oficiais de fabricantes que o aplicativo sabe ativar.
 
 As chaves vêm no pacote (data/keys) e foram baixadas dos sites dos fabricantes.

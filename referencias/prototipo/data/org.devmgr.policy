@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Instalar em /usr/share/polkit-1/actions/ -->
+<policyconfig>
+  <vendor>devmgr</vendor>
+
+  <action id="org.devmgr.bind-driver">
+    <description>Change the driver of a device</description>
+    <description xml:lang="pt_BR">Trocar o driver de um dispositivo</description>
+    <message xml:lang="pt_BR">É preciso autenticar para trocar o driver do dispositivo</message>
+    <message>Authentication is required to change a device driver</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.devmgr.blacklist">
+    <description>Block a kernel module</description>
+    <description xml:lang="pt_BR">Bloquear um módulo do kernel</description>
+    <message xml:lang="pt_BR">É preciso autenticar para bloquear um módulo do kernel</message>
+    <message>Authentication is required to block a kernel module</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.devmgr.install-dkms">
+    <description>Build and install a driver from source</description>
+    <description xml:lang="pt_BR">Compilar e instalar um driver a partir do código-fonte</description>
+    <message xml:lang="pt_BR">É preciso autenticar para instalar código no kernel</message>
+    <message>Authentication is required to install code into the kernel</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

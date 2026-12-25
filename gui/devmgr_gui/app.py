@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Interface GTK4/libadwaita do Gerenciador de Dispositivos."""
 from __future__ import annotations
 

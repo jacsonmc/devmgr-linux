@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Detecção automática: avisa quando o hardware muda."""
 from __future__ import annotations
 

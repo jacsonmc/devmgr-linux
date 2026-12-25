@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Modo de demonstração (--demo): hardware fictício, nada é alterado."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """IDs PCI (fabricante 10de) aceitos pelo nvidia-driver 550 do Debian 13.
 
 Fonte: /usr/share/nvidia/nvidia.ids do pacote nvidia-detect 550.163.01-2.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Importação de código-fonte: baixar, revisar e compilar como teste.
 
 Tudo aqui roda como o usuário comum. O helper baixa de novo o mesmo commit por

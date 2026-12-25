@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Diagnóstico: compara o hardware com o sistema e sugere correções.
 
 Cada regra parte de um fato lido no sistema e aponta uma correção que o aplicativo

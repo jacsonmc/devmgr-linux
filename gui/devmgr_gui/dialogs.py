@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Diálogos: progresso, detalhes, importação de código, repositório e MOK."""
 from __future__ import annotations
 

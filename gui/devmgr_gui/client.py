@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Cliente D-Bus para o helper privilegiado (org.devmgr.Helper)."""
 from __future__ import annotations
 

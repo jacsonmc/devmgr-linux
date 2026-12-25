@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Operações privilegiadas do helper. Só o serviço root usa este módulo.
 
 Cada operação grava no histórico o necessário para ser desfeita.

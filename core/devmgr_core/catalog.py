@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Drivers e firmware que o Debian 13 distribui em pacotes, por dispositivo.
 
 Os nomes foram conferidos nos índices do trixie. Os drivers do próprio kernel

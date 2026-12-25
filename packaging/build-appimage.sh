@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
 # Gera o AppImage da GUI (sem privilégios). Rode em um Debian estável.
 # Requer: appimagetool (https://github.com/AppImage/appimagetool/releases)
 # A GUI usa python3-gi, GTK4 e libadwaita do sistema hospedeiro; para um

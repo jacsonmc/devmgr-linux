@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
 # Gera devmgr (interface) e devmgr-helper (serviço privilegiado) em build/.
 set -eu
 cd "$(dirname "$0")/.."
