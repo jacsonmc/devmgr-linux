@@ -1,0 +1,6 @@
+# Ativação sob demanda. Instalar em /usr/share/dbus-1/system-services/
+[D-BUS Service]
+Name=org.devmgr.Helper
+Exec=/usr/libexec/devmgr-helper
+User=root
+SystemdService=devmgr-helper.service

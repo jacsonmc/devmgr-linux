@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Device Manager
+Name[pt_BR]=Gerenciador de Dispositivos
+GenericName=Hardware and Driver Manager
+GenericName[pt_BR]=Gerenciador de Hardware e Drivers
+Comment=See installed hardware and choose its drivers
+Comment[pt_BR]=Veja o hardware instalado e escolha os drivers
+Exec=devmgr
+Icon=org.devmgr.Gui
+Terminal=false
+Categories=System;Settings;HardwareSettings;GTK;
+Keywords=driver;hardware;dkms;firmware;device;
+Keywords[pt_BR]=driver;hardware;dkms;firmware;dispositivo;controlador;placa de vídeo;administração;
+StartupNotify=true

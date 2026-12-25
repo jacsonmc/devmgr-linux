@@ -1,0 +1,44 @@
+.sidebar-pane { background: @sidebar_bg_color; }
+.nav-row { border-radius: 8px; min-height: 42px; padding: 0 14px; margin: 1px 10px; }
+.nav-row .count { opacity: .65; }
+.nav-gap { min-height: 17px; padding: 0; background: none; }
+.nav-gap separator { min-height: 1px; margin: 0 6px; }
+.footer-note { font-size: .82em; opacity: .65; }
+.section-title { font-size: .82em; font-weight: 700; letter-spacing: .04em; opacity: .7; }
+.device-icon { border-radius: 11px; padding: 12px; }
+.icon-video { background: alpha(@accent_bg_color, .14); color: @accent_color; }
+.icon-net { background: alpha(#7a5cd6, .16); color: #6a4ecb; }
+.icon-audio { background: alpha(#c64f9b, .15); color: #b23d87; }
+.icon-disk { background: alpha(#c77d1e, .16); color: #a8640c; }
+.icon-usb { background: alpha(#2a9d8f, .16); color: #1d8276; }
+.icon-other { background: alpha(@window_fg_color, .08); }
+.pill { border-radius: 99px; padding: 3px 11px; font-size: .85em; font-weight: 600; }
+.pill.good { background: alpha(@success_bg_color, .18); color: @success_color; }
+.pill.bad { background: alpha(@error_bg_color, .15); color: @error_color; }
+.pill.warn { background: alpha(@warning_bg_color, .22); color: @warning_color; }
+.pill.dim { background: alpha(@window_fg_color, .07); }
+.good-text { color: @success_color; font-weight: 600; }
+.warn-text { color: @warning_color; font-weight: 600; }
+.accent-text { color: @accent_color; font-weight: 600; }
+.dim-text { opacity: .65; }
+.option-card { padding: 13px 17px; border-radius: 11px; font-weight: normal;
+  background: @card_bg_color; box-shadow: inset 0 0 0 1px alpha(@window_fg_color, .16); }
+.option-card:hover { background: alpha(@window_fg_color, .04); }
+.option-card:checked { background: alpha(@accent_bg_color, .07);
+  box-shadow: inset 0 0 0 2px @accent_bg_color; }
+.option-title { font-weight: 700; }
+.small { font-size: .88em; }
+.mok-banner { background: alpha(@warning_bg_color, .22); color: @warning_color;
+  border-radius: 12px; padding: 14px 18px; }
+.mok-banner button { background: alpha(@warning_bg_color, .32); color: @warning_color; }
+headerbar button.raised { background: alpha(@window_fg_color, .09); padding: 0 14px; }
+headerbar button.raised:hover { background: alpha(@window_fg_color, .14); }
+.status-bar { padding: 10px 22px; border-top: 1px solid alpha(@window_fg_color, .12);
+  background: @headerbar_bg_color; }
+.device-head { font-weight: normal; padding: 16px 20px; border-radius: 12px; }
+.log-view { font-family: monospace; font-size: .85em; padding: 10px; }
+.license { border-radius: 99px; padding: 1px 8px; font-size: .76em; font-weight: 600; }
+.license-open { background: alpha(@success_bg_color, .16); color: @success_color; }
+.license-closed { background: alpha(@warning_bg_color, .2); color: @warning_color; }
+.license-mixed { background: alpha(@accent_bg_color, .14); color: @accent_color; }
+.license-unknown { background: alpha(@window_fg_color, .08); }

@@ -1,0 +1,147 @@
+#!/usr/bin/python3 -I
+"""Helper privilegiado: serviço D-Bus de sistema, roda como root.
+
+Cada método pede autorização ao Polkit antes de agir. As operações ficam em
+devmgr_core.ops; aqui só há o transporte. Instalado pelo pacote devmgr-helper.
+"""
+import sys
+import threading
+
+sys.path.insert(0, "/usr/share/devmgr")
+
+from gi.repository import Gio, GLib  # noqa: E402
+
+from devmgr_core import __version__, ops  # noqa: E402
+
+BUS_NAME = "org.devmgr.Helper"
+OBJ_PATH = "/org/devmgr/Helper"
+IDLE_SECONDS = 120
+
+# método: (ação do Polkit, função, assinatura de entrada)
+METHODS = {
+    "BindDriver": ("bind-driver", ops.bind_driver, "ss"),
+    "SetDeviceEnabled": ("device-state", ops.set_device_enabled, "sb"),
+    "SetModuleOptions": ("module-options", ops.set_module_options, "s as"),
+    "Blacklist": ("blacklist", ops.blacklist, "s"),
+    "ChangePackages": ("packages", ops.change_packages, "as as as as"),
+    "RemovePackages": ("packages", ops.remove_packages, "as as"),
+    "SetComponent": ("repositories", ops.set_component, "sb"),
+    "SetVendor": ("repositories", ops.set_vendor, "ssb"),
+    "AddRepository": ("repositories", ops.add_repository, "sssss"),
+    "RemoveRepository": ("repositories", ops.remove_repository, "s"),
+    "InstallDkmsFromGit": ("install-dkms", ops.install_dkms_from_git, "ss as"),
+    "RemoveDkms": ("install-dkms", ops.remove_dkms, "ss"),
+    "RebuildDkms": ("install-dkms", ops.rebuild_dkms, "ss"),
+    "SetupMok": ("mok", ops.setup_mok, "s"),
+    "Undo": ("undo", ops.undo, "s"),
+}
+# Só leitura: não pedem senha nem alteram nada.
+READ_ONLY = {"FirmwareErrors": ops.firmware_errors}
+
+
+def split_signature(sig):
+    out, i = [], 0
+    sig = sig.replace(" ", "")
+    while i < len(sig):
+        step = 2 if sig[i] == "a" else 1
+        out.append(sig[i:i + step])
+        i += step
+    return out
+
+
+def interface_xml():
+    methods = ['<method name="Version"><arg type="s" direction="out"/></method>']
+    for name, (_action, _fn, sig) in METHODS.items():
+        args = "".join(f'<arg type="{t}" direction="in"/>' for t in split_signature(sig))
+        methods.append(f'<method name="{name}">{args}<arg type="s" direction="out"/></method>')
+    for name in READ_ONLY:
+        methods.append(f'<method name="{name}"><arg type="s" direction="out"/></method>')
+    return (f'<node><interface name="{BUS_NAME}">{"".join(methods)}'
+            '<signal name="Progress"><arg type="s"/></signal></interface></node>')
+
+
+class Service:
+    def __init__(self):
+        self.loop = GLib.MainLoop()
+        self.lock = threading.Lock()     # uma alteração por vez
+        self.active = 0                  # só a thread principal mexe
+        self.timer = 0
+        self.arm_idle()
+
+    def arm_idle(self):
+        if self.timer:
+            GLib.source_remove(self.timer)
+            self.timer = 0
+        if self.active == 0:
+            self.timer = GLib.timeout_add_seconds(IDLE_SECONDS, self.quit_idle)
+
+    def quit_idle(self):
+        self.timer = 0
+        self.loop.quit()
+        return False
+
+    def finished(self):
+        self.active -= 1
+        self.arm_idle()
+        return False
+
+    @staticmethod
+    def check_auth(conn, sender, action):
+        """Pergunta ao Polkit se o chamador pode agir (pede a senha se preciso)."""
+        res = conn.call_sync(
+            "org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
+            "org.freedesktop.PolicyKit1.Authority", "CheckAuthorization",
+            GLib.Variant("((sa{sv})sa{ss}us)", (
+                ("system-bus-name", {"name": GLib.Variant("s", sender)}),
+                f"org.devmgr.{action}", {}, 1, "")),
+            GLib.VariantType("((bba{ss}))"), Gio.DBusCallFlags.NONE, 600_000, None)
+        if not res.unpack()[0][0]:
+            raise PermissionError("Autorização negada.")
+
+    def on_call(self, conn, sender, _path, _iface, method, params, invocation):
+        if method == "Version":
+            self.arm_idle()
+            invocation.return_value(GLib.Variant("(s)", (__version__,)))
+            return
+        self.active += 1
+        self.arm_idle()
+        threading.Thread(target=self.work, daemon=True,
+                         args=(conn, sender, method, params, invocation)).start()
+
+    def work(self, conn, sender, method, params, invocation):
+
+        def log(line):
+            conn.emit_signal(sender, OBJ_PATH, BUS_NAME, "Progress",
+                             GLib.Variant("(s)", (line[:2000],)))
+        try:
+            if method in READ_ONLY:
+                invocation.return_value(GLib.Variant("(s)", (READ_ONLY[method](log),)))
+                return
+            action, fn, _sig = METHODS[method]
+            self.check_auth(conn, sender, action)
+            if not self.lock.acquire(blocking=False):
+                raise RuntimeError("Outra alteração está em andamento.")
+            try:
+                result = fn(*params.unpack(), log)
+            finally:
+                self.lock.release()
+            invocation.return_value(GLib.Variant("(s)", (result,)))
+        except Exception as e:  # noqa: BLE001 - o erro vai para a interface
+            print(f"{method}: {e}", file=sys.stderr, flush=True)
+            invocation.return_dbus_error("org.devmgr.Helper.Error", str(e) or type(e).__name__)
+        finally:
+            GLib.idle_add(self.finished)
+
+    def run(self):
+        node = Gio.DBusNodeInfo.new_for_xml(interface_xml())
+
+        def on_bus(conn, _name):
+            conn.register_object(OBJ_PATH, node.interfaces[0], self.on_call, None, None)
+
+        Gio.bus_own_name(Gio.BusType.SYSTEM, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
+                         on_bus, None, lambda *_: self.loop.quit())
+        self.loop.run()
+
+
+if __name__ == "__main__":
+    Service().run()

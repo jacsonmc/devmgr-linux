@@ -1,0 +1,21 @@
+#!/bin/sh
+# Leva as escolhas de driver do devmgr para o initramfs, onde alguns
+# dispositivos já recebem driver. Instalar em /usr/share/initramfs-tools/hooks/
+PREREQ=""
+case "$1" in
+    prereqs) echo "$PREREQ"; exit 0 ;;
+esac
+. /usr/share/initramfs-tools/hook-functions
+
+for rule in /etc/udev/rules.d/60-devmgr-*.rules; do
+    [ -e "$rule" ] || continue
+    mkdir -p "$DESTDIR/etc/udev/rules.d"
+    cp -p "$rule" "$DESTDIR/etc/udev/rules.d/"
+done
+for conf in /etc/modules-load.d/devmgr-*.conf; do
+    [ -e "$conf" ] || continue
+    grep -v '^#' "$conf" | while read -r module; do
+        [ -n "$module" ] && force_load "$module"
+    done
+done
+exit 0

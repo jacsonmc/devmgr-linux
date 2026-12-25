@@ -1,0 +1,12 @@
+# Instalar em /usr/lib/systemd/system/
+[Unit]
+Description=Device Manager privileged helper
+
+[Service]
+Type=dbus
+BusName=org.devmgr.Helper
+ExecStart=/usr/libexec/devmgr-helper
+ProtectHome=read-only
+PrivateTmp=yes
+# Se faltar memória ao compilar, só a compilação cai; o serviço ainda precisa voltar atrás.
+OOMPolicy=continue
