@@ -2930,5 +2930,117 @@
  "driver {} reiniciado em {}": [
   "driver {} restarted on {}",
   "controlador {} reiniciado en {}"
+ ],
+ "{}: disco com alerta": [
+  "{}: disk with a warning",
+  "{}: disco con alerta"
+ ],
+ "Os registros não mostram mais este erro.": [
+  "The logs no longer show this error.",
+  "Los registros ya no muestran este error."
+ ],
+ "Saúde dos discos": [
+  "Disk health",
+  "Salud de los discos"
+ ],
+ "Informada pelo próprio disco (SMART).": [
+  "Reported by the disk itself (SMART).",
+  "Informada por el propio disco (SMART)."
+ ],
+ "Temperaturas": [
+  "Temperatures",
+  "Temperaturas"
+ ],
+ "Lidas agora nos sensores que o kernel reconhece.": [
+  "Read just now from the sensors the kernel recognizes.",
+  "Leídas ahora de los sensores que el kernel reconoce."
+ ],
+ "smartmontools não está instalado": [
+  "smartmontools is not installed",
+  "smartmontools no está instalado"
+ ],
+ "Ele lê os alertas que os discos registram.": [
+  "It reads the warnings disks record.",
+  "Lee las alertas que registran los discos."
+ ],
+ "Desfazer o reparo": [
+  "Undo the repair",
+  "Deshacer la reparación"
+ ],
+ "O erro voltou depois do reparo": [
+  "The error came back after the repair",
+  "El error volvió tras la reparación"
+ ],
+ "Sem repetição desde o reparo": [
+  "No recurrence since the repair",
+  "Sin repetición desde la reparación"
+ ],
+ "Reparo aplicado: reinicie para valer": [
+  "Repair applied: restart to take effect",
+  "Reparación aplicada: reinicie para que surta efecto"
+ ],
+ "{} horas de uso": [
+  "{} hours of use",
+  "{} horas de uso"
+ ],
+ "{}% da vida útil usada": [
+  "{}% of lifetime used",
+  "{}% de la vida útil usada"
+ ],
+ "Atenção": [
+  "Warning",
+  "Atención"
+ ],
+ "Sem alertas": [
+  "No warnings",
+  "Sin alertas"
+ ],
+ "Pasta do módulo": [
+  "Module folder",
+  "Carpeta del módulo"
+ ],
+ "raiz do repositório": [
+  "repository root",
+  "raíz del repositorio"
+ ],
+ "Horas": [
+  "Hours",
+  "Horas"
+ ],
+ "Sensor": [
+  "Sensor",
+  "Sensor"
+ ],
+ "O próprio disco informa que está falhando. Faça backup agora e troque-o.": [
+  "The disk itself reports it is failing. Back up now and replace it.",
+  "El propio disco indica que está fallando. Haga una copia de seguridad ya y sustitúyalo."
+ ],
+ "Há setores com defeito (realocados: {}, pendentes: {}, erros de mídia: {}). Faça backup.": [
+  "There are bad sectors (reallocated: {}, pending: {}, media errors: {}). Back up.",
+  "Hay sectores defectuosos (reasignados: {}, pendientes: {}, errores de medio: {}). Haga una copia de seguridad."
+ ],
+ "O SSD já usou {}% da vida útil prevista.": [
+  "The SSD has used {}% of its expected lifetime.",
+  "El SSD ya usó el {}% de su vida útil prevista."
+ ],
+ "O disco está a {} °C. Melhore a ventilação.": [
+  "The disk is at {} °C. Improve the ventilation.",
+  "El disco está a {} °C. Mejore la ventilación."
+ ],
+ "Pasta": [
+  "Folder",
+  "Carpeta"
+ ],
+ "A pasta {} não existe no repositório.": [
+  "Folder {} does not exist in the repository.",
+  "La carpeta {} no existe en el repositorio."
+ ],
+ "A assinatura do release não confere. Nada foi instalado.": [
+  "The release signature does not match. Nothing was installed.",
+  "La firma de la versión no coincide. No se instaló nada."
+ ],
+ "Instale o pacote sqv ou gpgv para conferir a assinatura.": [
+  "Install the sqv or gpgv package to verify the signature.",
+  "Instale el paquete sqv o gpgv para comprobar la firma."
  ]
 }

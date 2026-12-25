@@ -28,6 +28,10 @@ Problemas e melhorias encontrados. Nada muda sem confirmação.
 Erros de hardware encontrados nos registros. Abra uma linha para ver a explicação, a linha
 registrada e as ações possíveis. Toda correção pede confirmação.
 
+Depois de um reparo, a linha informa se o erro voltou, se não se repetiu ou se falta reiniciar.
+Quando um ajuste de parâmetro não resolve, aparece **Desfazer o reparo**. Abaixo ficam a saúde
+dos discos (requer `smartmontools`) e as temperaturas dos sensores reconhecidos.
+
 ![Diagnóstico](../telas/16-diagnostico.png)
 
 ## Firmware dos aparelhos
@@ -80,6 +84,18 @@ faça a compilação de teste e só então instale.
 - **Verificar ao abrir o aplicativo:** consulta o GitHub por uma versão nova.
 - **Verificar agora:** consulta na hora; se houver versão nova, mostra as notas e pergunta
   antes de instalar.
+
+## Recuperação pelo terminal
+
+Se a janela não abrir, use o console (Ctrl+Alt+F3) ou o modo de recuperação do GRUB:
+
+| Comando | O que faz |
+|---|---|
+| `sudo devmgr-recover list` | mostra o histórico |
+| `sudo devmgr-recover undo [ID]` | desfaz uma mudança; sem ID, a última |
+| `sudo devmgr-recover safe` | move para `/var/lib/devmgr/recovery` as escolhas de driver, parâmetros e bloqueios |
+
+Depois, reinicie o computador.
 
 ## Secure Boot
 

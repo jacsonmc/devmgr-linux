@@ -16,7 +16,7 @@ import time
 import uuid
 from typing import Callable
 
-from . import __version__, diagnose, distro, update
+from . import __version__, diagnose, distro, health, update
 from . import validate as v
 from . import vendor as vd
 
@@ -152,7 +152,8 @@ def undo(entry_id: str, log: Log) -> str:
     if "dkms_remove" in steps:
         _dkms_remove(*steps["dkms_remove"], log)
     if "dkms_install" in steps:
-        _dkms_install(*steps["dkms_install"], log)
+        url, commit, modules, *folder = steps["dkms_install"]
+        _dkms_install(url, commit, modules, log, *folder)
     for path, content in steps.get("files", {}).items():
         write(path, content)
     if steps.get("udev"):
@@ -961,17 +962,23 @@ def _fetch(url: str, commit: str, work: str, log: Log) -> None:
     shutil.rmtree(os.path.join(work, ".git"))
 
 
-def _dkms_install(url: str, commit: str, modules: list[str], log: Log) -> tuple[str, str]:
+def _dkms_install(url: str, commit: str, modules: list[str], log: Log,
+                  folder: str = "") -> tuple[str, str]:
     url = v.normalize_git_url(url)
     v.need(v.RE_COMMIT, commit, "Commit")
     kernel = os.uname().release
     if not os.path.isdir(f"/lib/modules/{kernel}/build"):
         raise RuntimeError(f"Instale os headers do kernel (linux-headers-{kernel}).")
-    work = tempfile.mkdtemp(prefix="devmgr-")
+    if folder:
+        v.need(v.RE_FOLDER, folder, "Pasta")
+    checkout = tempfile.mkdtemp(prefix="devmgr-")
     try:
-        _fetch(url, commit, work, log)
-        if bad := v.unsafe_symlinks(work):
+        _fetch(url, commit, checkout, log)
+        if bad := v.unsafe_symlinks(checkout):
             raise RuntimeError(f"O repositório tem links para fora dele: {', '.join(bad[:3])}")
+        work = os.path.join(checkout, folder) if folder else checkout
+        if os.path.islink(work) or not os.path.isdir(work):
+            raise RuntimeError(f"A pasta {folder} não existe no repositório.")
         conf = os.path.join(work, "dkms.conf")
         if os.path.isfile(conf):
             with open(conf, errors="replace") as f:
@@ -1001,10 +1008,11 @@ def _dkms_install(url: str, commit: str, modules: list[str], log: Log) -> tuple[
             shutil.rmtree(dest, ignore_errors=True)
             raise
         write(_dkms_meta(name), json.dumps(
-            {"name": name, "version": version, "url": url, "commit": commit, "modules": modules}))
+            {"name": name, "version": version, "url": url, "commit": commit, "modules": modules,
+             "folder": folder}))
         return name, version
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(checkout, ignore_errors=True)
 
 
 def _show_make_log(name: str, version: str, log: Log) -> None:
@@ -1020,8 +1028,9 @@ def _dkms_remove(name: str, version: str, log: Log) -> None:
     _drop_stale_choices(log)
 
 
-def install_dkms_from_git(url: str, commit: str, modules: list[str], log: Log) -> str:
-    name, version = _dkms_install(url, commit, modules, log)
+def install_dkms_from_git(url: str, commit: str, modules: list[str], folder: str,
+                          log: Log) -> str:
+    name, version = _dkms_install(url, commit, modules, log, folder)
     record("dkms", f"{name} {version} importado de {url.split('//')[-1]}", [f"dkms:{name}"],
            {"dkms_remove": [name, version], "initramfs": True})
     _initramfs(log)
@@ -1041,7 +1050,8 @@ def remove_dkms(name: str, version: str, log: Log) -> str:
     _dkms_remove(name, version, log)
     undo_steps = None
     if meta.get("version") == version:
-        undo_steps = {"dkms_install": [meta["url"], meta["commit"], meta["modules"]],
+        undo_steps = {"dkms_install": [meta["url"], meta["commit"], meta["modules"],
+                                       meta.get("folder", "")],
                       "initramfs": True}
     record("dkms", f"{name} {version} removido do DKMS", [f"dkms:{name}"], undo_steps)
     _initramfs(log)
@@ -1135,6 +1145,25 @@ def kernel_events(_log: Log) -> str:
         entries += diagnose.parse_journal(
             _journal("-b", boot, "-p", "warning", "-n", "3000", *identifiers), previous)
     return json.dumps(diagnose.analyze(entries))
+
+
+def disk_health(_log: Log) -> str:
+    """Só leitura: SMART de cada disco físico, em JSON, sem números de série."""
+    out = []
+    smartctl = shutil.which("smartctl", path="/usr/sbin:/usr/bin")
+    for path in sorted(glob.glob("/sys/block/*")) if smartctl else []:
+        name = os.path.basename(path)
+        if not re.fullmatch(r"sd[a-z]+|nvme\d+n\d+", name):
+            continue
+        try:                      # -n standby: não acorda um disco parado
+            text = subprocess.run([smartctl, "-j", "-n", "standby", "-H", "-A", "-i",
+                                   f"/dev/{name}"], capture_output=True, text=True,
+                                  errors="replace", timeout=15).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if found := health.parse_smart_output(text, f"/dev/{name}"):
+            out.append(found)
+    return json.dumps(out)
 
 
 # ---------------------------------------------------------------------- MOK

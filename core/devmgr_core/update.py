@@ -6,6 +6,10 @@ Os endereços são montados aqui: nada do que vem da resposta do GitHub vira URL
 from __future__ import annotations
 
 import hashlib
+import os
+import shutil
+import subprocess
+import tempfile
 import json
 import re
 import urllib.request
@@ -17,6 +21,9 @@ API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
 PACKAGES = ("devmgr-helper", "devmgr")
 SUMS = "SHA256SUMS"
+SIGNATURE = "SHA256SUMS.asc"
+# Chave pública dos releases. Quando instalada, só se aceita release assinado por ela.
+KEYRING = "/usr/share/devmgr/release/devmgr-release.gpg"
 LIMIT = 50 * 1024 * 1024
 
 
@@ -85,10 +92,30 @@ def parse_sums(text: str) -> dict[str, str]:
     return {m[2]: m[1] for m in re.finditer(r"^([0-9a-f]{64})[ \t]+\*?([\w.+~\-]+)$", text, re.M)}
 
 
+def verify_signature(data: bytes, signature: bytes, keyring: str) -> None:
+    # O Debian 13 traz o sqv (usado pelo APT); as demais, o gpgv. Os argumentos são iguais.
+    tool = shutil.which("sqv") or shutil.which("gpgv")
+    if not tool:
+        raise RuntimeError("Instale o pacote sqv ou gpgv para conferir a assinatura.")
+    with tempfile.TemporaryDirectory() as folder:
+        files = []
+        for name, content in (("sig", signature), ("data", data)):
+            files.append(os.path.join(folder, name))
+            with open(files[-1], "wb") as f:
+                f.write(content)
+        result = subprocess.run([tool, "--keyring", keyring, *files], capture_output=True,
+                                timeout=60)
+    if result.returncode:
+        raise RuntimeError("A assinatura do release não confere. Nada foi instalado.")
+
+
 def download(version: str, fetch=get) -> dict[str, bytes]:
     """{arquivo: conteúdo} dos dois pacotes, já conferidos com o SHA256SUMS."""
     parse_version(version)
-    sums = parse_sums(fetch(asset_url(version, SUMS), 64 * 1024).decode("ascii", "replace"))
+    listing = fetch(asset_url(version, SUMS), 64 * 1024)
+    if os.path.exists(KEYRING):
+        verify_signature(listing, fetch(asset_url(version, SIGNATURE), 64 * 1024), KEYRING)
+    sums = parse_sums(listing.decode("ascii", "replace"))
     out = {}
     for package in PACKAGES:
         name = package_file(package, version)

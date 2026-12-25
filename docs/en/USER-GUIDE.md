@@ -25,6 +25,10 @@ Problems and improvements found. Nothing changes without confirmation.
 Hardware errors found in the logs. Open a row to see the explanation, the logged line and the
 possible actions. Every fix asks for confirmation.
 
+After a repair, the row tells whether the error came back, did not recur, or needs a restart.
+When a parameter change does not help, **Undo the repair** appears. Below are disk health
+(requires `smartmontools`) and the temperatures of recognized sensors.
+
 ![Diagnostics](../../telas/en/16-diagnostics.png)
 
 ## Device firmware
@@ -63,6 +67,18 @@ warnings, run the test build and only then install.
 - **Check when the application opens:** asks GitHub for a newer version.
 - **Check now:** checks immediately; if there is a new version, shows its notes and asks
   before installing.
+
+## Recovery from the terminal
+
+If the window does not open, use the console (Ctrl+Alt+F3) or the GRUB recovery mode:
+
+| Command | What it does |
+|---|---|
+| `sudo devmgr-recover list` | shows the history |
+| `sudo devmgr-recover undo [ID]` | undoes a change; without ID, the last one |
+| `sudo devmgr-recover safe` | moves driver choices, parameters and blocks to `/var/lib/devmgr/recovery` |
+
+Then restart the computer.
 
 ## Secure Boot
 

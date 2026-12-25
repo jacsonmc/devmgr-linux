@@ -7,7 +7,7 @@ import json
 import os
 import time
 
-from devmgr_core import __version__, licenses
+from devmgr_core import __version__, health, licenses
 
 from .i18n import tr
 
@@ -41,7 +41,12 @@ def sections(state) -> list[tuple[str, list[str], list[list[str]]]]:
     repos = [[x.name, x.detail] for x in state.sources if x.enabled]
     history = [[when(e["time"]), tr(e["summary"]), tr("Desfeita") if e["undone"] else ""]
                for e in reversed(state.history[-50:])]
+    disks = [[d["device"], d["model"], str(d.get("temperature") or ""), str(d.get("hours") or ""),
+              " ".join(map(tr, health.problems(d))) or tr("Sem alertas")] for d in state.disks]
+    temps = [[f"{t['chip']} · {t['label']}", f"{t['celsius']} °C"] for t in state.temperatures]
     all_ = [
+        ("Saúde dos discos", ["Dispositivo", "Nome", "°C", "Horas", "Situação"], disks),
+        ("Temperaturas", ["Sensor", "Valor"], temps),
         ("Sistema", ["Item", "Valor"], system),
         ("Dispositivos e drivers", ["Categoria", "Nome", "Local", "ID", "Driver", "Versão",
                                     "Licença"], devices),

@@ -62,6 +62,9 @@ class HelperClient:
             out.append({**x, "device": name})
         return out
 
+    def disk_health(self) -> list[dict]:
+        return self._read_only("DiskHealth")
+
     def _read_only(self, method: str) -> list[dict]:
         if not self.available():
             return []

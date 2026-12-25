@@ -9,7 +9,7 @@ enrollment and firmware flashing).
 
 ![Main window (demo mode)](telas/en/01-devices.png)
 
-> **Status:** version 0.5.0, early. Development testing was done in virtual machines and
+> **Status:** version 0.6.0, early. Development testing was done in virtual machines and
 > containers. The program changes drivers as root: keep a backup and use it at your own risk.
 
 ## Documentation
@@ -25,7 +25,7 @@ enrollment and firmware flashing).
 ## Install
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
+sudo apt install ./build/devmgr-helper_0.6.0_all.deb ./build/devmgr_0.6.0_all.deb
 ```
 
 Open **Device Manager** from the menu, or run `devmgr`. To explore the window with fictitious
@@ -47,13 +47,28 @@ a tool. Rules are fixed; physical faults cannot be repaired by software.
 Logs are read by the root service without a password: only lines matching a rule are returned,
 with network addresses, serial numbers and home paths removed.
 
+After a repair, the page shows whether the error came back, and offers to undo a change that did
+not help. It also shows disk health (SMART and NVMe, with `smartmontools`) and temperatures.
+
+## If something goes wrong
+
+If the window does not open (black screen after a driver change), press Ctrl+Alt+F3, or use
+the GRUB recovery mode, and run:
+
+```sh
+sudo devmgr-recover undo     # undoes the last change (also: list, safe)
+```
+
+`safe` removes every driver choice made by the application and keeps a copy of the files.
+
 ## Importing from GitHub
 
 Besides the test build, the application reads the repository's documentation (packages named in
 `apt install` commands, installation notes, `BUILD_DEPENDS`), offers to install what is missing,
 explains build failures and can try other branches and tags until one builds. Scripts from the
 repository are never run for you. A failed installation leaves nothing behind, and a
-successful one can be undone from the history.
+successful one can be undone from the history. If the module is in a subfolder, choose it in
+**Module folder**.
 
 ## Debian and derivatives
 
@@ -83,8 +98,13 @@ in the menu, checks on demand. When you confirm, the root service downloads both
 this repository, verifies their SHA-256 sums and contents, and installs them after asking for
 your password. Only newer versions are accepted.
 
-> The packages are not signed. The checksum protects against a corrupted download, but not
-> against someone who controls the GitHub account: updating means trusting this repository.
+> Releases from 0.6.0 on are signed. Once 0.6.0 is installed, the application only accepts
+> updates signed with the key `1D23 5289 87BD 2350 2219  0FCB FD96 8482 F064 D45D`
+> ([public key](data/release/devmgr-release.gpg)). The first installation still relies on
+> trusting this repository.
+
+`packaging/make-apt-repo.sh` builds a signed APT repository, so that updates can arrive with
+those of the system once it is hosted.
 
 In-app updating exists from 0.4.0 on. If you have 0.3.1, install 0.4.0
 [by hand](docs/en/INSTALL.md) once.

@@ -127,6 +127,11 @@ class DemoBackend:
              "sample": "ACPI Error: Aborting method due to previous error"}]
         s.diagnostics = advice.diagnostics(s, facts)
         s.suggestions = advice.advise(s, _Apt, facts)
+        s.disks = [{"device": "/dev/nvme0n1", "model": "Samsung SSD 980 PRO", "passed": True,
+                    "temperature": 41, "hours": 5120, "wear": 6, "media_errors": 0,
+                    "reallocated": 0, "pending": 0, "critical": 0}]
+        s.temperatures = [{"chip": "coretemp", "label": "Package id 0", "celsius": 52,
+                           "limit": 100}]
         s.sources.append(Source("exemplo", "repo", True, True, "https://drivers.example.org/debian"))
         return s
 

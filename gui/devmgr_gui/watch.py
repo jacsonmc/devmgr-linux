@@ -89,6 +89,26 @@ def save_list(name: str, items: list[str]) -> None:
         json.dump(sorted(set(items)), f)
 
 
+REPAIRS = "reparos.json"
+
+
+def load_repairs() -> list[dict]:
+    """Reparos aplicados a partir do diagnóstico, para conferir se resolveram."""
+    try:
+        with open(os.path.join(CONFIG, REPAIRS)) as f:
+            data = json.load(f)
+        return [x for x in data if {"key", "name", "title", "time", "reboot"} <= set(x)]
+    except (OSError, ValueError, TypeError):
+        return []
+
+
+def save_repair(entry: dict) -> None:
+    items = [x for x in load_repairs() if x["key"] != entry["key"]]
+    os.makedirs(CONFIG, exist_ok=True)
+    with open(os.path.join(CONFIG, REPAIRS), "w") as f:
+        json.dump([*items, entry][-30:], f)
+
+
 def autostart_enabled() -> bool:
     return os.path.exists(AUTOSTART)
 

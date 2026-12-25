@@ -9,7 +9,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 
 ![Janela principal (modo de demonstração)](telas/01-dispositivos.png)
 
-> **Estado:** versão 0.5.0, inicial. Os testes de desenvolvimento foram feitos em máquina
+> **Estado:** versão 0.6.0, inicial. Os testes de desenvolvimento foram feitos em máquina
 > virtual e contêineres. O programa altera drivers como root: tenha backup e use por sua
 > conta e risco.
 
@@ -27,7 +27,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 ## Instalar
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
+sudo apt install ./build/devmgr-helper_0.6.0_all.deb ./build/devmgr_0.6.0_all.deb
 ```
 
 Abra **Gerenciador de Dispositivos** no menu, ou rode `devmgr`. Para conhecer a janela
@@ -49,13 +49,29 @@ ou instalar uma ferramenta. As regras são fixas; defeito físico não se conser
 O serviço root lê os registros sem pedir senha: só saem as linhas que casam com uma regra, sem
 endereços de rede, números de série nem caminhos pessoais.
 
+Depois de um reparo, a página mostra se o erro voltou e oferece desfazer a mudança que não
+resolveu. Mostra também a saúde dos discos (SMART e NVMe, com `smartmontools`) e as
+temperaturas.
+
+## Se algo der errado
+
+Se a janela não abrir (tela preta após trocar um driver), tecle Ctrl+Alt+F3, ou use o modo de
+recuperação do GRUB, e rode:
+
+```sh
+sudo devmgr-recover undo     # desfaz a última mudança (também: list, safe)
+```
+
+`safe` retira todas as escolhas de driver feitas pelo aplicativo e guarda uma cópia dos arquivos.
+
 ## Importação do GitHub
 
 Além da compilação de teste, o aplicativo lê a documentação do repositório (pacotes citados em
 `apt install`, instruções de instalação, `BUILD_DEPENDS`), oferece instalar o que falta, explica
 falhas de compilação e pode testar outros ramos e tags até um compilar. Scripts do repositório
 nunca são executados para você. Uma instalação que falha não deixa restos, e uma que dá certo
-pode ser desfeita pelo histórico.
+pode ser desfeita pelo histórico. Se o módulo estiver em uma subpasta, escolha-a em
+**Pasta do módulo**.
 
 ## Debian e derivados
 
@@ -85,8 +101,13 @@ atualizações**, no menu, faz a consulta na hora. Ao confirmar, o serviço root
 pacotes deste repositório, confere o SHA-256 e o conteúdo e instala, com a sua senha. Só são
 aceitas versões mais novas.
 
-> Os pacotes não são assinados. A soma protege contra download corrompido, mas não contra
-> alguém que controle a conta do GitHub: atualizar é confiar neste repositório.
+> Os releases são assinados a partir da 0.6.0. Com a 0.6.0 instalada, o aplicativo só aceita
+> atualizações assinadas pela chave `1D23 5289 87BD 2350 2219  0FCB FD96 8482 F064 D45D`
+> ([chave pública](data/release/devmgr-release.gpg)). A primeira instalação ainda depende de
+> confiar neste repositório.
+
+`packaging/make-apt-repo.sh` monta um repositório APT assinado; depois de hospedado, as
+atualizações chegam junto com as do sistema.
 
 A atualização pelo aplicativo existe a partir da 0.4.0. Quem tem a 0.3.1 instala a 0.4.0
 [à mão](docs/INSTALACAO.md), uma única vez.

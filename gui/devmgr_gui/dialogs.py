@@ -226,6 +226,7 @@ class ImportDialog(Adw.Dialog):
         self.refs: list[tuple[str, str]] = []
         self.review = None
         self.built = False
+        self.reviewed_folder = ""
         self.lines: list[str] = []
         self.box = column()
         g = Adw.PreferencesGroup(description=tr(
@@ -238,6 +239,10 @@ class ImportDialog(Adw.Dialog):
         self.ref = Adw.ComboRow(title=tr("Versão"), subtitle=tr("Informe o endereço primeiro"), sensitive=False)
         g.add(self.url)
         g.add(self.ref)
+        self.folders: list[str] = []
+        self.folder = Adw.ComboRow(title=tr("Pasta do módulo"), visible=False)
+        self.folder.connect("notify::selected", lambda *_: self.on_folder())
+        g.add(self.folder)
         self.box.append(g)
         self.status = label("", wrap=True, visible=False)
         self.help = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=False)
@@ -368,6 +373,7 @@ class ImportDialog(Adw.Dialog):
         others = [(i, c) for i, (_n, c) in enumerate(self.refs)
                   if i != current and c != self.refs[current][1]][:5]
         devices = self.win.state.devices
+        folder = self.selected_folder()
         self.clear_help()
         self.log.set_visible(True)
 
@@ -375,7 +381,8 @@ class ImportDialog(Adw.Dialog):
             for i, commit in others:
                 self.log_line(f"=== {self.refs[i][0]} ===")
                 try:
-                    r = gitimport.review(url, commit, gitimport.fetch(url, commit))
+                    path = os.path.join(gitimport.fetch(url, commit), folder)
+                    r = gitimport.review(url, commit, path)
                     if not r.error:
                         return i, r, gitimport.trial_build(r.path, devices, self.log_line)
                 except RuntimeError as e:
@@ -427,6 +434,7 @@ class ImportDialog(Adw.Dialog):
             self.info.set_visible(False)
             self.log.set_visible(False)
             self.clear_help()
+            self.folder.set_visible(False)
             self.built = False
             self.set_step("Baixar e revisar", self.on_fetch)
 
@@ -441,14 +449,44 @@ class ImportDialog(Adw.Dialog):
         self.go("Baixando o código…",
                 lambda: self.review_and_analyze(url, commit), self.show_fetched)
 
-    def review_and_analyze(self, url: str, commit: str) -> tuple:
-        r = gitimport.review(url, commit, gitimport.fetch(url, commit))
-        return r, self.analyze(r.path)
+    def review_and_analyze(self, url: str, commit: str, folder: str = "") -> tuple:
+        path = gitimport.fetch(url, commit)
+        if folder:
+            path = os.path.join(path, folder)
+        r = gitimport.review(url, commit, path)
+        return r, self.analyze(r.path), folder
+
+    def selected_folder(self) -> str:
+        i = self.folder.get_selected()
+        return self.folders[i] if self.folder.get_visible() and i < len(self.folders) else ""
+
+    def on_folder(self) -> None:
+        if not self.folder.get_visible() or self.selected_folder() == self.reviewed_folder:
+            return
+        url = v.normalize_git_url(self.url.get_text())
+        commit = self.refs[self.ref.get_selected()][1]
+        folder = self.selected_folder()
+        self.info.set_visible(False)
+        self.log.set_visible(False)
+        self.clear_help()
+        self.go("Baixando o código…",
+                lambda: self.review_and_analyze(url, commit, folder), self.show_fetched)
 
     def show_fetched(self, found) -> None:
-        r, analysis = found
+        r, analysis, folder = found
+        self.reviewed_folder = folder
         self.show_review(r)
         self.show_analysis(*analysis)
+        if folder:
+            return
+        # Sem módulo na raiz: deixa escolher a subpasta que tem um.
+        self.folders = ["", *(x for x in analysis[0].subfolders if v.ok(v.RE_FOLDER, x))]
+        self.folder.set_visible(False)
+        if r.error and len(self.folders) > 1:
+            self.folder.set_model(Gtk.StringList.new(
+                [tr("raiz do repositório"), *self.folders[1:]]))
+            self.folder.set_selected(0)
+            self.folder.set_visible(True)
 
     def show_review(self, r) -> None:
         self.review = r
@@ -507,9 +545,10 @@ class ImportDialog(Adw.Dialog):
 
     def on_install(self) -> None:
         r = self.review
+        folder = self.selected_folder()
         self.close()
-        self.win.job(f"Instalando {r.name}", "InstallDkmsFromGit", "(ssas)",
-                     (r.url, r.commit, r.modules if r.generated else []))
+        self.win.job(f"Instalando {r.name}", "InstallDkmsFromGit", "(ssass)",
+                     (r.url, r.commit, r.modules if r.generated else [], folder))
 
 
 class RepoDialog(Adw.Dialog):

@@ -11,7 +11,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from devmgr_core import catalog, diagnose, distro, licenses
+from devmgr_core import catalog, diagnose, distro, health, licenses
 
 from . import options as opt
 from .aptinfo import AptInfo
@@ -54,6 +54,8 @@ class Diagnosis:
     previous: bool = False
     sample: str = ""
     actions: list[tuple[str, tuple]] = field(default_factory=list)    # (botão, correção)
+    repair: str = ""         # "", "voltou", "ok" ou "reiniciar": o que houve após o reparo
+    undo: str = ""           # id no histórico, para desfazer um reparo que não resolveu
 
 
 # (regra, driver) -> parâmetros que costumam contornar o erro. O helper confere se existem.
@@ -133,6 +135,43 @@ def _actions(s, facts: Facts, rule: str, d: Device, e: dict, item: Diagnosis) ->
         _smart(item)
 
 
+def assess(items: list[Diagnosis], repairs: list[dict], history: list[dict],
+           boot_time: float) -> list[Diagnosis]:
+    """Compara cada reparo feito com o que os registros mostram depois dele.
+
+    Devolve os diagnósticos, mais uma linha para cada reparo cujo erro sumiu dos registros.
+    """
+    out = list(items)
+    by_key: dict[str, list[Diagnosis]] = {}
+    for x in items:
+        by_key.setdefault(x.key, []).append(x)
+    for r in repairs:
+        # Um ajuste de parâmetro só vale depois de reiniciar.
+        waiting = r["reboot"] and boot_time <= r["time"]
+        since = boot_time if r["reboot"] else r["time"]
+        entry = next((e for e in history if r["reboot"] and e["kind"] == "options"
+                      and not e["undone"] and e.get("undo") is not None
+                      and e["time"] >= r["time"] - 5), None)
+        targets = by_key.get(r["key"], [])
+        again = any(x.last > since for x in targets)
+        state = "reiniciar" if waiting else "voltou" if again else "ok"
+        if not targets:
+            targets = [Diagnosis(r["key"], diagnose.INFO, r["name"], r["title"],
+                                 "Os registros não mostram mais este erro.", last=int(r["time"]))]
+            out += targets
+        for x in targets:
+            x.repair = state
+            x.undo = entry["id"] if entry and state != "ok" else ""
+    return out
+
+
+def disk_suggestions(disks: list[dict]) -> list[Suggestion]:
+    return [Suggestion(f"smart:{d['device']}", PROBLEM,
+                       f"{d['model'] or d['device']}: disco com alerta",
+                       " ".join(health.problems(d)), d["device"])
+            for d in disks if health.problems(d)]
+
+
 def advise(s, apt: AptInfo, facts: Facts) -> list[Suggestion]:
     """s é o backend.State já preenchido."""
     out: list[Suggestion] = []
@@ -143,7 +182,7 @@ def advise(s, apt: AptInfo, facts: Facts) -> list[Suggestion]:
         # Avisos informativos ficam só na página Diagnóstico; da inicialização anterior,
         # só o que costuma obrigar a reiniciar.
         rule = x.key.split(":")[1]
-        if x.level == diagnose.PROBLEM and (not x.previous
+        if x.level == diagnose.PROBLEM and x.repair not in ("ok", "reiniciar") and (not x.previous
                                             or rule in ("crash", "gpu_hang", "suspend")):
             button, fix = x.actions[0] if x.actions else ("", ())
             out.append(Suggestion(x.key, PROBLEM, f"{x.name or 'Sistema'}: {x.title}", x.advice,

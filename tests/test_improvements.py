@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: LGPL-2.1-only
+"""Recuperação pelo terminal, saúde, assinatura, conferência de reparos e subpasta."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, "../core"), os.path.join(HERE, "../gui")]
+
+from devmgr_core import health, ops, recover, update, validate as v  # noqa: E402
+from devmgr_gui import advice  # noqa: E402
+
+LOG = lambda _l: None  # noqa: E731
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    monkeypatch.setattr(ops, "ROOT", str(tmp_path))
+    monkeypatch.setattr(ops, "run", lambda *a, **k: "")
+    monkeypatch.setattr(ops, "_initramfs", lambda _log: None)
+    (tmp_path / "etc").mkdir()
+    return tmp_path
+
+
+def test_recover_undo(root, capsys):
+    ops.blacklist("floppy", LOG)
+    path = root / "etc/modprobe.d/devmgr-blacklist-floppy.conf"
+    assert recover.main(["list"]) == 0 and "floppy" in capsys.readouterr().out
+    assert recover.main(["undo"]) == 0
+    assert not path.exists()
+    assert recover.main(["undo"]) == 0          # nada mais a desfazer
+    assert recover.main(["nada"]) == 2
+
+
+def test_recover_safe_keeps_a_copy(root):
+    ops.blacklist("floppy", LOG)
+    other = root / "etc/modprobe.d/manual.conf"
+    other.write_text("x")
+    assert recover.main(["safe"]) == 0
+    assert other.exists() and not list((root / "etc/modprobe.d").glob("devmgr-*"))
+    saved = list((root / "var/lib/devmgr/recovery").glob("*/devmgr-blacklist-floppy.conf"))
+    assert saved and ops.history()[0]["undone"]
+
+
+def test_smart():
+    nvme = health.parse_smart({"model_name": "X", "serial_number": "SEGREDO",
+                               "smart_status": {"passed": True}, "temperature": {"current": 65},
+                               "nvme_smart_health_information_log": {"percentage_used": 95,
+                                                                     "media_errors": 2}}, "/dev/n")
+    assert "SEGREDO" not in json.dumps(nvme) and len(health.problems(nvme)) == 3
+    ata = health.parse_smart({"smart_status": {"passed": False}, "ata_smart_attributes": {"table": [
+        {"id": 5, "raw": {"value": 8}}]}}, "/dev/sda")
+    assert len(health.problems(ata)) == 2
+    assert health.parse_smart({}, "/dev/sda") is None
+    assert health.parse_smart_output("lixo", "/dev/sda") is None
+
+
+def test_temperatures(tmp_path):
+    hw = tmp_path / "hwmon0"
+    hw.mkdir()
+    for name, text in (("name", "coretemp"), ("temp1_input", "51000"), ("temp1_crit", "100000"),
+                       ("temp2_input", "999999"), ("temp3_input", "40000"), ("temp3_max", "0")):
+        (hw / name).write_text(text + "\n")
+    assert health.temperatures(str(tmp_path)) == [
+        {"chip": "coretemp", "label": "1", "celsius": 51, "limit": 100},
+        {"chip": "coretemp", "label": "3", "celsius": 40, "limit": None}]
+
+
+def diagnosis(last):
+    return advice.Diagnosis("log:audio:x", "problem", "Placa", "T", "A", "x", 1, last)
+
+
+@pytest.mark.parametrize("items,reboot,boot,state,undo", [
+    ([diagnosis(150)], False, 0, "voltou", ""),
+    ([diagnosis(50)], False, 0, "ok", ""),
+    ([], False, 0, "ok", ""),
+    ([diagnosis(150)], True, 90, "reiniciar", "h"),     # ainda não reiniciou
+    ([diagnosis(150)], True, 200, "ok", ""),            # o erro é de antes de reiniciar
+    ([diagnosis(250)], True, 200, "voltou", "h"),
+])
+def test_repair_is_checked(items, reboot, boot, state, undo):
+    repair = {"key": "log:audio:x", "name": "Placa", "title": "T", "time": 100, "reboot": reboot}
+    history = [{"id": "h", "time": 101, "kind": "options", "undone": False, "undo": {}}]
+    out = advice.assess(items, [repair], history, boot)
+    assert (out[0].repair, out[0].undo) == (state, undo)
+
+
+@pytest.mark.parametrize("name,ok", [("src", True), ("driver-6.x", True), ("..", False),
+                                     (".git", False), ("a/b", False), ("", False)])
+def test_subfolder_names(name, ok):
+    assert v.ok(v.RE_FOLDER, name) == ok
+
+
+@pytest.mark.skipif(not (shutil.which("gpg-agent") and (shutil.which("sqv") or shutil.which("gpgv"))),
+                    reason="sem gpg-agent e sqv/gpgv")
+def test_signature(tmp_path):
+    env = {**os.environ, "GNUPGHOME": str(tmp_path / "gpg")}
+    os.mkdir(env["GNUPGHOME"], 0o700)
+    gpg = lambda *a, **k: subprocess.run(["gpg", "--batch", "--pinentry-mode", "loopback",  # noqa
+                                          "--passphrase", "", *a], env=env, check=True,
+                                         capture_output=True, **k).stdout
+    gpg("--quick-generate-key", "teste", "ed25519", "sign", "1d")
+    ring = tmp_path / "ring.gpg"
+    ring.write_bytes(gpg("--export", "teste"))
+    signature = gpg("--armor", "--detach-sign", input=b"somas")
+    update.verify_signature(b"somas", signature, str(ring))
+    with pytest.raises(RuntimeError, match="não confere"):
+        update.verify_signature(b"somas alteradas", signature, str(ring))
+
+
+def test_unsigned_release_is_refused_when_key_is_installed(monkeypatch, tmp_path):
+    ring = tmp_path / "ring.gpg"
+    ring.write_bytes(b"x")
+    monkeypatch.setattr(update, "KEYRING", str(ring))
+
+    def fetch(url, _limit):
+        if url.endswith(".asc"):
+            raise RuntimeError("404")
+        return b""
+    with pytest.raises(RuntimeError, match="404"):
+        update.download("9.0.0", fetch)

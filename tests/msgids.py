@@ -7,7 +7,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ("gui/devmgr_gui/*.py", "core/devmgr_core/*.py", "helper/devmgr-helper")
-SKIP_FILES = ("i18n.py", "nvidia_ids.py")
+SKIP_FILES = ("i18n.py", "nvidia_ids.py", "recover.py")   # recover.py tem os próprios textos
 
 
 def _docstrings(tree):

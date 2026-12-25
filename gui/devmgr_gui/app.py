@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 import threading
 import time
@@ -12,7 +13,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from devmgr_core import __version__, catalog, licenses, update, vendor as vd  # noqa: E402
+from devmgr_core import __version__, catalog, health, licenses, update, vendor as vd  # noqa: E402
 
 from . import advice, fwupd, i18n, report, watch   # noqa: E402
 from . import options as opt         # noqa: E402
@@ -750,6 +751,11 @@ class MainWindow(Adw.ApplicationWindow):
             icon = Gtk.Image(icon_name="dialog-warning-symbolic" if x.level == advice.PROBLEM
                              else "dialog-information-symbolic")
             row.add_prefix(icon)
+            verdict = {"voltou": ("O erro voltou depois do reparo", "warn-text"),
+                       "ok": ("Sem repetição desde o reparo", "good-text"),
+                       "reiniciar": ("Reparo aplicado: reinicie para valer", "dim-text")}.get(x.repair)
+            if verdict:
+                row.add_suffix(label(verdict[0], verdict[1], valign=Gtk.Align.CENTER))
             body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=12,
                            margin_bottom=12, margin_start=14, margin_end=14)
             body.append(label(x.advice, wrap=True))
@@ -758,17 +764,58 @@ class MainWindow(Adw.ApplicationWindow):
                               use_markup=True))
             buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
             actions = list(x.actions)
+            if x.undo:
+                actions.insert(0, ("Desfazer o reparo", ("undo",)))
             if x.address and not any(f[0] == "device" for _t, f in actions):
                 actions.append(("Ver dispositivo", ("device",)))
             for text, fix in actions:
                 btn = Gtk.Button(label=tr(text),
                                  sensitive=self.state.helper or fix[0] == "device")
-                btn.connect("clicked", lambda _b, x=x, f=fix: self.apply_fix(
-                    advice.Suggestion(x.key, x.level, x.title, x.advice, x.address, "", f)))
+                if fix == ("undo",):
+                    btn.connect("clicked", lambda _b, i=x.undo: self.on_undo(
+                        next((e for e in self.state.history if e["id"] == i), None)))
+                else:
+                    btn.connect("clicked", lambda _b, x=x, f=fix: self.apply_fix(
+                        advice.Suggestion(x.key, x.level, x.title, x.advice, x.address, "", f)))
                 buttons.append(btn)
             body.append(buttons)
             row.add_row(Gtk.ListBoxRow(child=body, activatable=False, selectable=False))
             g.add(row)
+        self.render_health()
+
+    def render_health(self) -> None:
+        """Discos (SMART) e temperaturas, abaixo dos erros dos registros."""
+        if self.state.disks:
+            g = self.group("Saúde dos discos", "Informada pelo próprio disco (SMART).")
+            for d in self.state.disks:
+                facts = [f"{d['temperature']} °C" if d.get("temperature") is not None else "",
+                         tr(f"{d['hours']} horas de uso") if d.get("hours") is not None else "",
+                         tr(f"{d['wear']}% da vida útil usada") if d.get("wear") is not None else ""]
+                found = health.problems(d)
+                row = self.row(f"{d['model'] or d['device']} · {d['device']}", "")
+                row.set_subtitle(GLib.markup_escape_text(
+                    "\n".join([" · ".join(filter(None, facts)), *map(tr, found)]).strip()))
+                row.add_suffix(label("Atenção" if found else "Sem alertas",
+                                     "warn-text" if found else "good-text",
+                                     valign=Gtk.Align.CENTER))
+                g.add(row)
+        elif not self.backend.demo and not shutil.which("smartctl", path="/usr/sbin:/usr/bin"):
+            g = self.group("Saúde dos discos")
+            row = self.row("smartmontools não está instalado",
+                           "Ele lê os alertas que os discos registram.")
+            self.row_button(row, "Instalar", lambda: self.install_version(
+                opt.Option("smartmontools", "smartmontools", "", "component",
+                           license=(licenses.OPEN, "GPL")),
+                opt.Version("", packages=["smartmontools"])))
+            g.add(row)
+        if self.state.temperatures:
+            g = self.group("Temperaturas", "Lidas agora nos sensores que o kernel reconhece.")
+            for t in self.state.temperatures:
+                hot = t["limit"] and t["celsius"] >= t["limit"] - 5
+                row = self.row(f"{t['chip']} · {t['label']}", "")
+                row.add_suffix(label(f"{t['celsius']} °C", "warn-text" if hot else "dim-text",
+                                     valign=Gtk.Align.CENTER))
+                g.add(row)
 
     def ignore(self, keys: set[str]) -> None:
         self.ignored = keys
@@ -788,10 +835,18 @@ class MainWindow(Adw.ApplicationWindow):
         if kind == "device":
             self.show_device(x.address)
             return
+        diagnosis = next((d for d in self.state.diagnostics if d.key == x.key), None)
+
+        def remember(reboot: bool) -> None:
+            if diagnosis and not self.backend.demo:
+                watch.save_repair({"key": diagnosis.key, "name": diagnosis.name,
+                                   "title": diagnosis.title, "time": time.time(),
+                                   "reboot": reboot})
         if kind == "reset":
             self.confirm("Reiniciar o driver?", "O dispositivo para por alguns segundos e volta. "
                          "Se for a rede, a conexão cai nesse intervalo.", "Reiniciar driver",
-                         lambda: self.job("Reiniciando o driver", "ResetDevice", "(s)", (data[0],)))
+                         lambda: self.job("Reiniciando o driver", "ResetDevice", "(s)", (data[0],),
+                                          then=lambda: remember(False)))
             return
         if kind == "params":
             module, values = data
@@ -801,7 +856,7 @@ class MainWindow(Adw.ApplicationWindow):
                          f"{', '.join(params)}. Vale ao reiniciar e pode ser desfeito pelo "
                          "histórico.", "Aplicar", lambda: self.job(
                              f"Salvando parâmetros de {module}", "SetModuleOptions", "(sas)",
-                             (module, params), True))
+                             (module, params), True, lambda: remember(True)))
             return
         if kind == "option":
             d = next((d for d in self.state.devices if d.address == x.address), None)

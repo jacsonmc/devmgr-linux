@@ -30,7 +30,7 @@ METHODS = {
     "SetVendor": ("repositories", ops.set_vendor, "ssb"),
     "AddRepository": ("repositories", ops.add_repository, "sssss"),
     "RemoveRepository": ("repositories", ops.remove_repository, "s"),
-    "InstallDkmsFromGit": ("install-dkms", ops.install_dkms_from_git, "ss as"),
+    "InstallDkmsFromGit": ("install-dkms", ops.install_dkms_from_git, "ss as s"),
     "RemoveDkms": ("install-dkms", ops.remove_dkms, "ss"),
     "RebuildDkms": ("install-dkms", ops.rebuild_dkms, "ss"),
     "SetupMok": ("mok", ops.setup_mok, "s"),
@@ -39,7 +39,8 @@ METHODS = {
     "UpdateApp": ("self-update", ops.self_update, "s"),
 }
 # Só leitura: não pedem senha nem alteram nada.
-READ_ONLY = {"FirmwareErrors": ops.firmware_errors, "KernelEvents": ops.kernel_events}
+READ_ONLY = {"FirmwareErrors": ops.firmware_errors, "KernelEvents": ops.kernel_events,
+             "DiskHealth": ops.disk_health}
 
 
 def split_signature(sig):

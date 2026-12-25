@@ -8,13 +8,14 @@ import os
 import re
 import subprocess
 import threading
+import time
 from dataclasses import dataclass, field
 
 from gi.repository import GLib
 
-from devmgr_core import catalog, distro, licenses
+from devmgr_core import catalog, distro, health, licenses
 
-from . import advice, fwupd
+from . import advice, fwupd, watch
 from . import options as opt
 from .aptinfo import AptInfo, Plan, Source, simulate
 from .client import HelperClient
@@ -56,6 +57,8 @@ class State:
     suggestions: list = field(default_factory=list)      # advice.Suggestion
     diagnostics: list = field(default_factory=list)      # advice.Diagnosis
     distro: distro.Distro = field(default_factory=lambda: distro.Distro("debian", "Debian"))
+    disks: list = field(default_factory=list)            # health.parse_smart
+    temperatures: list = field(default_factory=list)     # health.temperatures
 
     @property
     def last_change(self) -> dict | None:
@@ -83,6 +86,14 @@ def secure_boot_active() -> bool:
 def mok_enrolled() -> bool:
     cert = "/var/lib/dkms/mok.pub"
     return os.path.exists(cert) and "already enrolled" in run(["mokutil", "--test-key", cert])
+
+
+def boot_time() -> float:
+    try:
+        with open("/proc/uptime") as f:
+            return time.time() - float(f.read().split()[0])
+    except (OSError, ValueError):
+        return 0.0
 
 
 def _system_label(found: distro.Distro) -> str:
@@ -179,8 +190,11 @@ class Backend:
         s.system = _system_label(s.distro)
         s.fwupd, s.firmware = fwupd.installed(), fwupd.load()
         facts = advice.gather(self.client)
-        s.diagnostics = advice.diagnostics(s, facts)
-        s.suggestions = advice.advise(s, apt, facts)
+        s.diagnostics = advice.assess(advice.diagnostics(s, facts), watch.load_repairs(),
+                                      s.history, boot_time())
+        s.disks = self.client.disk_health()
+        s.temperatures = health.temperatures()
+        s.suggestions = advice.advise(s, apt, facts) + advice.disk_suggestions(s.disks)
         return s
 
     def simulate(self, action: str, names: list[str], release: str = "",

@@ -62,7 +62,7 @@ sequenceDiagram
     H-->>G: resultado
 ```
 
-As leituras dos registros (`FirmwareErrors` e `KernelEvents`) são as únicas operações do
+As leituras dos registros (`FirmwareErrors` e `KernelEvents`, mais `DiskHealth`) são as únicas operações do
 helper que não pedem senha.
 
 ## Troca de driver
@@ -119,6 +119,12 @@ flowchart TD
     E -- sim --> F["apt-get install --no-remove"]
     F --> G["Helper encerra; a janela oferece reiniciar"]
 ```
+
+## Assinatura e recuperação
+
+`packaging/sign-release.sh` assina o `SHA256SUMS`; o helper confere com `sqv` ou `gpgv` usando a
+chave pública instalada em `/usr/share/devmgr/release/`. Sem chave no pacote, vale só o SHA-256.
+`devmgr-recover` usa o mesmo histórico do serviço, sem D-Bus nem interface gráfica.
 
 ## Diagnóstico
 

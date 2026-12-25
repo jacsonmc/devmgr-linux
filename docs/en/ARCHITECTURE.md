@@ -62,7 +62,7 @@ sequenceDiagram
     H-->>G: result
 ```
 
-Reading the logs (`FirmwareErrors` and `KernelEvents`) are the only helper operations that
+Reading the logs (`FirmwareErrors` and `KernelEvents`, plus `DiskHealth`) are the only helper operations that
 ask for no password.
 
 ## Driver change
@@ -119,6 +119,12 @@ flowchart TD
     E -- yes --> F["apt-get install --no-remove"]
     F --> G["Helper exits; the window offers to restart"]
 ```
+
+## Signature and recovery
+
+`packaging/sign-release.sh` signs `SHA256SUMS`; the helper verifies it with `sqv` or `gpgv`
+against the public key installed in `/usr/share/devmgr/release/`. Without a key in the package,
+only SHA-256 applies. `devmgr-recover` uses the service's history, without D-Bus or a desktop.
 
 ## Diagnostics
 

@@ -28,14 +28,24 @@ install -Dm644 data/org.devmgr.Helper.service "$R/usr/share/dbus-1/system-servic
 install -Dm644 data/devmgr-helper.service     "$R/usr/lib/systemd/system/devmgr-helper.service"
 install -Dm644 data/org.devmgr.policy         "$R/usr/share/polkit-1/actions/org.devmgr.policy"
 install -Dm755 data/devmgr-initramfs-hook     "$R/usr/share/initramfs-tools/hooks/devmgr"
+install -d "$R/usr/share/devmgr/release"
+for key in data/release/*.gpg; do
+    [ ! -f "$key" ] || install -m644 "$key" "$R/usr/share/devmgr/release/"
+done
+install -d "$R/usr/sbin"
+cat > "$R/usr/sbin/devmgr-recover" <<'EOF'
+#!/bin/sh
+PYTHONPATH=/usr/share/devmgr exec /usr/bin/python3 -P -m devmgr_core.recover "$@"
+EOF
+chmod 755 "$R/usr/sbin/devmgr-recover"
 doc devmgr-helper
 cat > "$R/DEBIAN/control" <<EOF
 Package: devmgr-helper
 Version: $VER
 Architecture: all
 Maintainer: devmgr <devmgr@example.org>
-Depends: python3, python3-gi, polkitd, dkms, git, ca-certificates, kmod, openssl, mokutil, udev
-Recommends: build-essential, linux-headers-amd64 | linux-headers-generic
+Depends: python3, python3-gi, polkitd, dkms, git, ca-certificates, kmod, openssl, mokutil, udev, sqv | gpgv
+Recommends: smartmontools, build-essential, linux-headers-amd64 | linux-headers-generic
 Section: admin
 Priority: optional
 Description: privileged helper for the devmgr device and driver manager

@@ -1,0 +1,5 @@
+Chave pública que assina os releases (devmgr-release.gpg). Criada por packaging/make-key.sh.
+Enquanto o arquivo não existir, a atualização confere apenas o SHA-256.
+
+Public key that signs releases (devmgr-release.gpg), created by packaging/make-key.sh.
+While the file does not exist, updates only verify SHA-256.

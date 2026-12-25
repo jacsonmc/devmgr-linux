@@ -16,10 +16,17 @@ folder and, inside it:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./devmgr-helper_0.5.0_all.deb ./devmgr_0.5.0_all.deb
+sudo apt install ./devmgr-helper_0.6.0_all.deb ./devmgr_0.6.0_all.deb
 ```
 
-The packages are not signed. The sum checks the integrity of the download, not its author.
+`SHA256SUMS` is signed. To check the author, also download `SHA256SUMS.asc` and the
+[public key](../../data/release/devmgr-release.gpg):
+
+```sh
+sqv --keyring ./devmgr-release.gpg SHA256SUMS.asc SHA256SUMS
+```
+
+The key fingerprint is `1D23 5289 87BD 2350 2219  0FCB FD96 8482 F064 D45D`.
 
 | Package | Contents |
 |---|---|
@@ -32,7 +39,7 @@ The packages are not signed. The sum checks the integrity of the download, not i
 git clone https://github.com/jacsonmc/devmgr-linux.git
 cd devmgr-linux
 sh packaging/build-deb.sh
-sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
+sudo apt install ./build/devmgr-helper_0.6.0_all.deb ./build/devmgr_0.6.0_all.deb
 ```
 
 ## Optional

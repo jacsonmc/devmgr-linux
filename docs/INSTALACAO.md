@@ -16,10 +16,17 @@ vazia e, dentro dela:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./devmgr-helper_0.5.0_all.deb ./devmgr_0.5.0_all.deb
+sudo apt install ./devmgr-helper_0.6.0_all.deb ./devmgr_0.6.0_all.deb
 ```
 
-Os pacotes não são assinados. A soma confere a integridade do download, não a autoria.
+O `SHA256SUMS` é assinado. Para conferir a autoria, baixe também o `SHA256SUMS.asc` e a
+[chave pública](../data/release/devmgr-release.gpg):
+
+```sh
+sqv --keyring ./devmgr-release.gpg SHA256SUMS.asc SHA256SUMS
+```
+
+A impressão digital da chave é `1D23 5289 87BD 2350 2219  0FCB FD96 8482 F064 D45D`.
 
 | Pacote | Conteúdo |
 |---|---|
@@ -32,7 +39,7 @@ Os pacotes não são assinados. A soma confere a integridade do download, não a
 git clone https://github.com/jacsonmc/devmgr-linux.git
 cd devmgr-linux
 sh packaging/build-deb.sh
-sudo apt install ./build/devmgr-helper_0.5.0_all.deb ./build/devmgr_0.5.0_all.deb
+sudo apt install ./build/devmgr-helper_0.6.0_all.deb ./build/devmgr_0.6.0_all.deb
 ```
 
 ## Opcionais

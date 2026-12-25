@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 RE_PCI = re.compile(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]")
 RE_USB_IF = re.compile(r"\d{1,3}-\d{1,3}(\.\d{1,3}){0,6}:\d{1,3}\.\d{1,3}")
 RE_MOD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_\-]{0,63}")
+RE_FOLDER = re.compile(r"(?!\.)[A-Za-z0-9_][A-Za-z0-9_.\-]{0,63}")
 RE_MOD_PATH = re.compile(r"(?:[A-Za-z0-9_][\w\-]*/){0,8}[A-Za-z0-9][\w\-]{0,63}")
 RE_COMMIT = re.compile(r"[0-9a-f]{40}")
 RE_GIT = re.compile(
