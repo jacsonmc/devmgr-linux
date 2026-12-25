@@ -1,4 +1,4 @@
-# devmgr: Device and Driver Manager for Debian 13
+# devmgr: Device and Driver Manager for Debian and derivatives
 
 **English** · [Português](README.pt-BR.md)
 
