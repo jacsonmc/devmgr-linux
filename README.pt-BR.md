@@ -1,4 +1,4 @@
-# devmgr: Gerenciador de Dispositivos e Drivers para Debian e Derivados
+# devmgr: Gerenciador de Dispositivos e Drivers para Debian e derivados
 
 [English](README.md) · **Português**
 
