@@ -479,10 +479,6 @@
   "Extra repositories",
   "Repositorios adicionales"
  ],
- "Fontes fora do Debian. Elas podem instalar qualquer programa como administrador; adicione só as de confiança.": [
-  "Sources outside Debian. They can install any program as administrator; add only the ones you trust.",
-  "Fuentes ajenas a Debian. Pueden instalar cualquier programa como administrador; añada solo las de confianza."
- ],
  "Versão instalada: {}. Versão nova: {}.": [
   "Installed version: {}. New version: {}.",
   "Versión instalada: {}. Versión nueva: {}."
@@ -827,10 +823,10 @@
   "No extra repository",
   "Ningún repositorio adicional"
  ],
- "Só os oficiais do Debian estão em uso.": [
-  "Only Debian's official ones are in use.",
-  "Solo se usan los oficiales de Debian."
- ],
+ "Só os da distribuição estão em uso.": [
+    "Only the distribution's own are in use.",
+    "Solo están en uso los de la distribución."
+  ],
  "Driver em {} · v{}": [
   "Driver in {} · v{}",
   "Controlador en {} · v{}"
@@ -3042,5 +3038,9 @@
  "Instale o pacote sqv ou gpgv para conferir a assinatura.": [
   "Install the sqv or gpgv package to verify the signature.",
   "Instale el paquete sqv o gpgv para comprobar la firma."
+ ],
+ "Fontes fora da distribuição. Elas podem instalar qualquer programa como administrador; adicione só as de confiança.": [
+  "Sources outside the distribution. They can install any program as administrator; add only the ones you trust.",
+  "Fuentes ajenas a la distribución. Pueden instalar cualquier programa como administrador; añada solo las de confianza."
  ]
 }

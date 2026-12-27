@@ -1021,14 +1021,14 @@ class MainWindow(Adw.ApplicationWindow):
                                 else f"Ativando {vd.VENDORS[c.name].title}", "SetVendor", "(ssb)",
                                 (c.name, "" if c.enabled else n, not c.enabled)))
             g.add(row)
-        g = self.group("Repositórios extras", "Fontes fora do Debian. Elas podem instalar "
+        g = self.group("Repositórios extras", "Fontes fora da distribuição. Elas podem instalar "
                        "qualquer programa como administrador; adicione só as de confiança.")
         add = Gtk.Button(label=tr("Adicionar…"), valign=Gtk.Align.CENTER, sensitive=self.state.helper)
         add.connect("clicked", lambda *_: RepoDialog(self).present(self))
         g.set_header_suffix(add)
         repos = [x for x in self.state.sources if x.kind == "repo"]
         if not repos:
-            g.add(self.row("Nenhum repositório extra", "Só os oficiais do Debian estão em uso."))
+            g.add(self.row("Nenhum repositório extra", "Só os da distribuição estão em uso."))
         for src in repos:
             row = self.row(src.name, src.detail)
             if src.managed:

@@ -109,6 +109,8 @@ _XID = re.compile(r"PCI:([0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2})")
 _USB = re.compile(r"\busb (\d+-\d+(?:\.\d+)*)")
 _NAME = re.compile(r"\b(nvme\d+(?:n\d+)?|sd[a-z]|mmcblk\d+|hci\d+|wl[a-z0-9]+\d|"
                    r"en[pso][a-z0-9]+|eth\d+|wlan\d+)\b")
+# Unidade de disquete sem disco (ou que nem existe) gera erros de leitura a cada boot.
+_FLOPPY = re.compile(r"\bfd\d\b")
 _DRIVER = re.compile(r"^\W*([A-Za-z][\w\-]+)[ :] ?(?:\[drm\] )?(?=[0-9a-f]{4}:|\d+-[\d.]+)")
 _REDACT = (
     (re.compile(r"\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b", re.I), "xx:xx:xx:xx:xx:xx"),
@@ -149,7 +151,7 @@ def analyze(entries: list[tuple[int, str, bool]]) -> list[dict]:
     found: dict[tuple[str, str, bool], dict] = {}
     for when, line, previous in entries:
         rule = next((r for r in RULES if r.pattern.search(line)), None)
-        if not rule:
+        if not rule or (rule.key == "disk_io" and _FLOPPY.search(line)):
             continue
         device, driver = device_of(line)
         event = found.setdefault((rule.key, device, previous), {

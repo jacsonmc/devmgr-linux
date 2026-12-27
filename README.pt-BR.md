@@ -9,7 +9,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 
 ![Janela principal (modo de demonstração)](telas/01-dispositivos.png)
 
-> **Estado:** versão 0.6.0, inicial. Os testes de desenvolvimento foram feitos em máquina
+> **Estado:** versão 0.6.1, inicial. Os testes de desenvolvimento foram feitos em máquina
 > virtual e contêineres. O programa altera drivers como root: tenha backup e use por sua
 > conta e risco.
 
@@ -27,7 +27,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 ## Instalar
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.6.0_all.deb ./build/devmgr_0.6.0_all.deb
+sudo apt install ./build/devmgr-helper_0.6.1_all.deb ./build/devmgr_0.6.1_all.deb
 ```
 
 Abra **Gerenciador de Dispositivos** no menu, ou rode `devmgr`. Para conhecer a janela
@@ -76,8 +76,14 @@ pode ser desfeita pelo histórico. Se o módulo estiver em uma subpasta, escolha
 ## Debian e derivados
 
 A distribuição é detectada por `/etc/os-release`. Nas derivadas (Ubuntu, Mint e outras) o
-aplicativo não altera componentes do sistema nem repositórios de fabricantes. Só o Debian 13 foi
-testado em máquina virtual; o tratamento de derivadas foi testado com um `os-release` simulado.
+aplicativo não altera componentes do sistema nem repositórios de fabricantes. Testado em
+máquinas virtuais com Debian 13 e Ubuntu 26.04 (sistema instalado) e com Linux Mint 27,
+Zorin OS 18.2 e Deepin 25 (sessão *live*; o sistema instalado, imutável no Deepin, não foi
+testado). Nenhum teste usou hardware real. O catálogo de drivers proprietários usa os nomes de
+pacotes do Debian; nas derivadas do Ubuntu, use para eles a ferramenta de drivers da própria
+distribuição.
+A ISO *live* do Deepin 25.3 traz no `/etc/hosts` uma linha que desvia `github.com` para um
+endereço interno; com ela, a atualização e a importação do GitHub não funcionam.
 Exige libadwaita 1.5 ou mais nova.
 
 ## Relatórios

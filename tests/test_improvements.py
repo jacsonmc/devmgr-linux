@@ -11,7 +11,7 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "../core"), os.path.join(HERE, "../gui")]
 
-from devmgr_core import health, ops, recover, update, validate as v  # noqa: E402
+from devmgr_core import diagnose, distro, health, ops, recover, update, validate as v  # noqa: E402
 from devmgr_gui import advice  # noqa: E402
 
 LOG = lambda _l: None  # noqa: E731
@@ -123,3 +123,37 @@ def test_unsigned_release_is_refused_when_key_is_installed(monkeypatch, tmp_path
         return b""
     with pytest.raises(RuntimeError, match="404"):
         update.download("9.0.0", fetch)
+
+
+# Os casos abaixo foram vistos na máquina virtual com Ubuntu 26.04.
+def test_own_repositories_are_not_extra():
+    from devmgr_gui.aptinfo import own_origin
+    ubuntu = distro.Distro("ubuntu", "Ubuntu", like=("debian",))
+    mint = distro.Distro("linuxmint", "Mint", like=("ubuntu", "debian"))
+    assert all(own_origin(ubuntu, x) for x in ("Ubuntu", "UbuntuESM", "Debian"))
+    assert own_origin(mint, "linuxmint") and own_origin(mint, "Ubuntu")
+    assert not own_origin(ubuntu, "LP-PPA-graphics-drivers") and not own_origin(ubuntu, "")
+    zorin = distro.Distro("zorin", "Zorin OS", like=("ubuntu", "debian"))
+    deepin = distro.Distro("deepin", "Deepin")
+    assert own_origin(zorin, "Zorin OS") and own_origin(zorin, "LP-PPA-zorinos-apps")
+    assert own_origin(deepin, "Linux Deepin") and own_origin(deepin, "Uos")
+    assert not own_origin(ubuntu, "Uos")
+    assert not own_origin(zorin, "Brave Software") and not own_origin(zorin, "LP-PPA-graphics-drivers")
+    assert not own_origin(ubuntu, "LP-PPA-ubuntu-toolchain-r-test")
+
+
+def test_empty_floppy_is_not_a_failing_disk():
+    line = "I/O error, dev fd0, sector 0 op 0x0:(READ) flags 0x0"
+    assert not diagnose.analyze([(1, line, False)])
+    assert diagnose.analyze([(1, line.replace("fd0", "sda"), False)])
+
+
+def test_unreadable_package_record_does_not_break_apt():
+    from devmgr_gui.aptinfo import _modaliases
+
+    class Version:
+        @property
+        def record(self):
+            raise UnicodeDecodeError("utf-8", b"\xed", 0, 1, "invalid continuation byte")
+
+    assert _modaliases(Version()) == ""

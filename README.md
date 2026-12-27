@@ -9,7 +9,7 @@ enrollment and firmware flashing).
 
 ![Main window (demo mode)](telas/en/01-devices.png)
 
-> **Status:** version 0.6.0, early. Development testing was done in virtual machines and
+> **Status:** version 0.6.1, early. Development testing was done in virtual machines and
 > containers. The program changes drivers as root: keep a backup and use it at your own risk.
 
 ## Documentation
@@ -25,7 +25,7 @@ enrollment and firmware flashing).
 ## Install
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.6.0_all.deb ./build/devmgr_0.6.0_all.deb
+sudo apt install ./build/devmgr-helper_0.6.1_all.deb ./build/devmgr_0.6.1_all.deb
 ```
 
 Open **Device Manager** from the menu, or run `devmgr`. To explore the window with fictitious
@@ -73,8 +73,13 @@ successful one can be undone from the history. If the module is in a subfolder, 
 ## Debian and derivatives
 
 The distribution is detected from `/etc/os-release`. On derivatives (Ubuntu, Mint and others)
-the application does not change system components or vendor repositories. Only Debian 13 was
-tested on a virtual machine; derivative handling was tested with a simulated `os-release`.
+the application does not change system components or vendor repositories. Tested on virtual
+machines with Debian 13 and Ubuntu 26.04 (installed system) and with Linux Mint 27,
+Zorin OS 18.2 and Deepin 25 (live session; the installed system, immutable on Deepin, was not
+tested). No test used real hardware. The catalog of proprietary drivers uses Debian package
+names, so on Ubuntu derivatives use the distribution's own driver tool for those.
+The Deepin 25.3 live ISO ships an `/etc/hosts` line that redirects `github.com` to an internal
+address; with it, updating and importing from GitHub do not work.
 libadwaita 1.5 or newer is required.
 
 ## Reports

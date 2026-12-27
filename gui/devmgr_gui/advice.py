@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import glob
 import os
+import shutil
 import re
 from dataclasses import dataclass, field
 
@@ -82,6 +83,7 @@ class Facts:
     rfkill: list[tuple[str, str]] = field(default_factory=list)  # (nome, "hard"/"soft")
     events: list[dict] = field(default_factory=list)             # diagnose.analyze
     distro: distro.Distro = field(default_factory=lambda: distro.Distro("debian", "Debian"))
+    smartctl: bool = False
 
 
 def gather(client) -> Facts:
@@ -93,7 +95,8 @@ def gather(client) -> Facts:
                 _read(f"{path}/type"), _read(f"{path}/type")), kind))
     return Facts(os.uname().release, client.firmware_errors(), _read("/proc/cmdline"),
                  " hypervisor" in _read("/proc/cpuinfo"), os.path.exists("/run/reboot-required"),
-                 sorted(set(rfkill)), client.kernel_events(), distro.detect())
+                 sorted(set(rfkill)), client.kernel_events(), distro.detect(),
+                 bool(shutil.which("smartctl", path="/usr/sbin:/usr/bin")))
 
 
 def diagnostics(s, facts: Facts) -> list[Diagnosis]:
@@ -131,7 +134,7 @@ def _actions(s, facts: Facts, rule: str, d: Device, e: dict, item: Diagnosis) ->
         item.actions.append(("Ativar backports", ("component", "backports")))
     if any(not o.current for o in s.options.get(d.address, [])):
         item.actions.append(("Ver opções", ("device",)))
-    if rule == "disk_io":
+    if rule == "disk_io" and not facts.smartctl:
         _smart(item)
 
 
@@ -276,7 +279,8 @@ def _system(s, apt, facts, out) -> None:
             f"headers:{facts.kernel}", PROBLEM, "Faltam os headers do kernel",
             f"Sem eles, {', '.join(e.name for e in s.dkms)} não compila para o kernel {facts.kernel}.",
             "", "Instalar headers", ("install", "headers do kernel",
-                                     ["linux-headers-amd64", f"linux-headers-{facts.kernel}"], False)))
+                                     (["linux-headers-amd64"] if facts.distro.is_debian else [])
+                                     + [f"linux-headers-{facts.kernel}"], False)))
     else:
         for e in broken:
             out.append(Suggestion(

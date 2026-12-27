@@ -211,6 +211,8 @@
  "implicit declaration of function|has no member named|incompatible pointer type|too (few|many) arguments to function|unknown type name|undeclared \\(first use",
  "installed ",
  "libertas mwifiex mwl8k",
+ "linux ",
+ "lp-ppa-",
  "model name",
  "mt7601u mt76 mt7615e mt7915e mt7921e mt7921u mt7925e btmtk",
  "nvidia-open (DKMS)",

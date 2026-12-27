@@ -51,6 +51,31 @@ def _source(records, raw) -> str:
     return records.source_pkg or raw.name
 
 
+def _modaliases(version) -> str:
+    """O campo Modaliases de um pacote, ou "" se o cadastro dele não for UTF-8."""
+    try:
+        return version.record.get("Modaliases", "")
+    except UnicodeDecodeError:     # visto na loja do Deepin: não pode derrubar o resto
+        return ""
+
+
+def own_origin(system: distro.Distro, origin: str) -> bool:
+    """Se a origem é do Debian, da distribuição em uso ou da base dela.
+
+    Cobre os nomes vistos nos sistemas: "Ubuntu", "UbuntuESM", "linuxmint", "Zorin OS",
+    "Linux Deepin", "Uos" e os PPAs da própria derivada ("LP-PPA-zorinos-apps").
+    """
+    name = origin.lower()
+    if name.startswith("lp-ppa-"):
+        # Só os PPAs de uma derivada; no Ubuntu, um PPA é sempre um repositório extra.
+        return bool(system.base) and system.id != system.base \
+            and name.removeprefix("lp-ppa-").startswith(system.id.lower())
+    names = tuple(x for x in ("debian", system.id.lower(), system.base) if x)
+    if system.id == "deepin":
+        names += ("uos",)     # a loja de aplicativos que já vem no sistema (UnionTech)
+    return name.removeprefix("linux ").startswith(names)
+
+
 def _versions(pkg) -> list[PkgVersion]:
     out = []
     for ver in sorted(pkg.versions, reverse=True):
@@ -70,7 +95,8 @@ class AptInfo:
 
     def __init__(self, wanted: list[str], modaliases: list[str]):
         self.packages: dict[str, PkgInfo] = {}
-        self.debian = distro.detect().is_debian
+        self.distro = distro.detect()
+        self.debian = self.distro.is_debian
         self.modalias: dict[str, list[str]] = {}    # pacote -> modaliases que atende
         self.backports = False
         self.mesa: list[str] = []        # binários do Mesa instalados
@@ -101,7 +127,7 @@ class AptInfo:
             self.components = set(COMPONENTS)
         records = apt_pkg.PackageRecords(cache._cache)
         extra = {f.id for f in cache._cache.file_list
-                 if f.site and not f.origin.startswith("Debian") and not f.not_source}
+                 if f.site and not own_origin(self.distro, f.origin) and not f.not_source}
         names = []
         # O laço usa a API de baixo nível: são dezenas de milhares de pacotes.
         for raw in cache._cache.packages:
@@ -116,13 +142,14 @@ class AptInfo:
         for name in names:
             pkg = cache[name] if name in cache else None
             cand = pkg.candidate if pkg else None
-            origin = next((o for o in cand.origins if o.site and not o.origin.startswith("Debian")),
+            origin = next((o for o in cand.origins
+                           if o.site and not own_origin(self.distro, o.origin)),
                           None) if cand else None
             if not origin:
                 continue
             repo = self.repos.setdefault(origin.site, Source(
                 origin.site, "repo", True, False, origin.label or origin.origin or origin.site))
-            aliases = re.findall(r"[\w-]+\(([^)]*)\)", cand.record.get("Modaliases", ""))
+            aliases = re.findall(r"[\w-]+\(([^)]*)\)", _modaliases(cand))
             patterns = [a.strip() for group in aliases for a in group.split(",")]
             hits = [m for m in modaliases if any(fnmatch.fnmatchcase(m, x) for x in patterns)]
             if hits:
