@@ -228,3 +228,30 @@ def test_indicated_drivers_become_options():
     tips = []
     advice._video(d, built, tips)
     assert any("NVIDIA" in t.title for t in tips)
+
+
+def test_run_installer(tmp_path):
+    """O .run entrega os dois pacotes e recusa arquivo adulterado. Não instala nada."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "core/devmgr_core/__init__.py")) as f:
+        version = f.read().split('__version__ = "')[1].split('"')[0]
+    names = [f"devmgr-helper_{version}_all.deb", f"devmgr_{version}_all.deb"]
+    for name in names:
+        (tmp_path / name).write_text(name)
+    subprocess.run(["sh", os.path.join(root, "packaging/build-run.sh"), str(tmp_path)],
+                   check=True, capture_output=True)
+    run = tmp_path / f"devmgr-{version}.run"
+
+    def sh(*args, path=run):
+        return subprocess.run(["sh", str(path), *args], capture_output=True, text=True,
+                              input="n\n", env={"PATH": os.environ["PATH"], "LANG": "en_US.UTF-8"})
+
+    assert sh("--list").stdout.split() == names
+    assert sh("--extract", str(tmp_path / "out")).returncode == 0
+    assert (tmp_path / "out" / names[1]).read_text() == names[1]
+    refused = sh()
+    assert refused.returncode == 1 and "Nothing was installed" in refused.stderr
+    assert sh("--nope").returncode == 2
+    broken = tmp_path / "broken.run"
+    broken.write_bytes(run.read_bytes()[:-10])
+    assert "corrupted" in sh("--list", path=broken).stderr

@@ -56,8 +56,45 @@ def prepare():
 def install():
     say("sistema", sh(". /etc/os-release; echo $ID $VERSION_ID; uname -r; python3 -V")[1])
     say("apt update", sh("apt-get update 2>&1 | tail -3")[1])
-    code, text = sh(APT + f"install {HERE}/*.deb </dev/null")
-    check("instala os pacotes", code == 0, text)
+    installer = f"{HERE}/devmgr-{CONFIG['version']}.run"
+    run_as_user(installer)
+    code, text = sh(f"sh {installer} -y </dev/null")
+    check("o .run instala os pacotes", code == 0, text)
+
+
+def run_as_user(installer):
+    """Sem root, o .run precisa pedir o sudo ou o su. Comandos falsos anotam o pedido."""
+    sh("id tester || useradd -m -s /bin/bash tester")
+    folder = "/tmp/pasta com 'aspas' e espaço"
+    os.makedirs(folder, exist_ok=True)
+    copy = f"{folder}/{os.path.basename(installer)}"
+    shutil.copy(installer, copy)
+    stub = "/tmp/falsos"
+    os.makedirs(stub, exist_ok=True)
+    for name in ("sudo", "su"):
+        open(f"{stub}/{name}", "w").write(
+            f'#!/bin/sh\necho {name} > /tmp/pedido\nfor a; do printf "%s\\n" "$a" >> /tmp/pedido; done\n')
+        os.chmod(f"{stub}/{name}", 0o755)
+    # O script fixa o PATH; a cópia de teste põe os comandos falsos na frente.
+    data = open(copy, "rb").read().replace(b"PATH=/usr/local/sbin:", b"PATH=/tmp/falsos:/usr/local/sbin:", 1)
+    open(copy, "wb").write(data)
+    for group, expected in ((None, "su"), ("sudo", "sudo")):
+        if group:
+            sh(f"groupadd -f {group}; usermod -aG {group} tester")
+        sh("rm -f /tmp/pedido")
+        p = subprocess.run(["runuser", "-u", "tester", "--", "sh", copy], input="s\n",
+                           capture_output=True, text=True, timeout=60)
+        asked = open("/tmp/pedido").read().splitlines() if os.path.exists("/tmp/pedido") else []
+        ok = asked[:1] == [expected]
+        if ok and expected == "su":
+            # O comando entregue ao su precisa sobreviver ao shell, com aspas e espaços no caminho.
+            listed = subprocess.run(["sh", "-c", asked[-1].replace("--confirmed", "--list")],
+                                    capture_output=True, text=True)
+            ok = "--confirmed" in asked[-1] and ".deb" in listed.stdout
+        elif ok:
+            ok = asked[1:] == ["sh", copy, "--confirmed"]
+        check(f".run como usuário comum pede {expected}", ok, f"{asked} {p.stdout} {p.stderr}")
+    sh("gpasswd -d tester sudo")
 
 
 def bad_hosts():

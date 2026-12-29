@@ -20,7 +20,7 @@ enrollment and firmware flashing).
 | [User guide](docs/en/USER-GUIDE.md) | every screen, with screenshots |
 | [Architecture](docs/en/ARCHITECTURE.md) | how it works and security, with diagrams |
 | [References](docs/en/REFERENCES.md) | project base, components and credits |
-| [Downloads](https://github.com/jacsonmc/devmgr-linux/releases/latest) | `.deb` files and SHA-256 sums |
+| [Downloads](https://github.com/jacsonmc/devmgr-linux/releases/latest) | `.deb` packages, `.run` installer and SHA-256 sums |
 
 ## Install
 

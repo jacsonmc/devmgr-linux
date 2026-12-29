@@ -33,6 +33,21 @@ The key fingerprint is `1D23 5289 87BD 2350 2219  0FCB FD96 8482 F064 D45D`.
 | `devmgr` | window, menu entry, icon and the `devmgr` command |
 | `devmgr-helper` | service that applies changes as root, authorized by Polkit |
 
+## With the `.run` installer
+
+A single file holding both packages. Download `devmgr-0.7.0.run`, `SHA256SUMS`,
+`SHA256SUMS.asc` and the public key. **Verify before running it**, since the installer acts as root:
+
+```sh
+sqv --keyring ./devmgr-release.gpg SHA256SUMS.asc SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+sh devmgr-0.7.0.run
+```
+
+Run it as a normal user: the installer asks for `sudo` (or, if you are not in the administrators
+group, for the root password through `su`). Dependencies come from APT; if the package lists are
+empty, run `sudo apt update` first. Other options: `--list`, `--extract DIR` and `-y` (no questions).
+
 ## From source
 
 ```sh

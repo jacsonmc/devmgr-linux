@@ -33,6 +33,21 @@ A impressão digital da chave é `1D23 5289 87BD 2350 2219  0FCB FD96 8482 F064 
 | `devmgr` | janela, atalho do menu, ícone e o comando `devmgr` |
 | `devmgr-helper` | serviço que aplica as alterações como root, com autorização do Polkit |
 
+## Pelo instalador `.run`
+
+Um arquivo só, com os dois pacotes. Baixe o `devmgr-0.7.0.run`, o `SHA256SUMS`, o
+`SHA256SUMS.asc` e a chave pública. **Confira antes de rodar**, porque o instalador age como root:
+
+```sh
+sqv --keyring ./devmgr-release.gpg SHA256SUMS.asc SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+sh devmgr-0.7.0.run
+```
+
+Rode como usuário comum: o instalador pede o `sudo` (ou, para quem não é do grupo de
+administradores, a senha do root pelo `su`). As dependências vêm do APT; se faltarem na lista, rode
+`sudo apt update` antes. Outras opções: `--list`, `--extract PASTA` e `-y` (sem perguntas).
+
 ## A partir do código-fonte
 
 ```sh

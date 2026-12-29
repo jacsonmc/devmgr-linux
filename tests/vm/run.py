@@ -67,14 +67,15 @@ def main() -> int:
     with open(f"{ROOT}/core/devmgr_core/__init__.py") as f:
         version = f.read().split('__version__ = "')[1].split('"')[0]
     debs = [f"{ROOT}/build/{n}_{version}_all.deb" for n in ("devmgr-helper", "devmgr")]
-    if not all(map(os.path.exists, [image, *debs])):
+    installer = f"{ROOT}/build/devmgr-{version}.run"
+    if not all(map(os.path.exists, [image, installer, *debs])):
         sys.exit("Falta a imagem ou os pacotes (rode: sh packaging/build-deb.sh).")
 
     base = os.path.expanduser("~/.cache/devmgr-vm-tests")
     os.makedirs(base, exist_ok=True)
     work = tempfile.mkdtemp(prefix=f"{args.system}-", dir=base)
     os.makedirs(f"{work}/share")
-    for path in [*debs, *(f"{HERE}/{n}" for n in ("guest.py", "user.py", "gui.py"))]:
+    for path in [installer, *debs, *(f"{HERE}/{n}" for n in ("guest.py", "user.py", "gui.py"))]:
         shutil.copy(path, f"{work}/share/")
     third = LIVE[args.system][4] if args.system in LIVE else []
     with open(f"{work}/share/config.json", "w") as f:

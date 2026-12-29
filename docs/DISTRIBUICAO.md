@@ -79,6 +79,7 @@ dpkg e o `/sys` do sistema. Formatos isolados não instalam esse serviço, entã
 
 | Formato | Viabilidade | O que seria preciso | Recomendação |
 |---|---|---|---|
+| `.run` | Pronto | `packaging/build-run.sh`: um arquivo com os dois `.deb`, instalados pelo APT | Complemento para baixar e instalar; não atualiza junto com o sistema |
 | AppImage | Parcial | Já existe `packaging/build-appimage.sh`, só da interface; usa o Python, o GTK e a libadwaita do sistema | Só se quiser um modo de consulta sem instalar; precisa ser testado |
 | Flatpak | Baixa | Mover toda a leitura do sistema para o helper, ou permitir executar comandos fora do isolamento, o que o Flathub restringe | Não compensa |
 | Snap | Muito baixa | Confinamento `classic`, com aprovação da loja, e ainda o `.deb` para as regras do Polkit | Não fazer |

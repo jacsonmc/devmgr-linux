@@ -22,7 +22,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 | [Arquitetura](docs/ARQUITETURA.md) | diagramas de funcionamento e segurança |
 | [Referências](docs/REFERENCIAS.md) | base do projeto, componentes e créditos |
 | [Documentation in English](docs/en/) | the same guides in English |
-| [Pacotes para baixar](https://github.com/jacsonmc/devmgr-linux/releases/latest) | arquivos `.deb` e somas SHA-256 |
+| [Pacotes para baixar](https://github.com/jacsonmc/devmgr-linux/releases/latest) | pacotes `.deb`, instalador `.run` e somas SHA-256 |
 
 ## Instalar
 

@@ -105,3 +105,5 @@ for p in devmgr-helper devmgr; do
     dpkg-deb --build --root-owner-group "build/$p" "build/${p}_${VER}_all.deb"
     rm -rf "build/$p"
 done
+
+sh packaging/build-run.sh
