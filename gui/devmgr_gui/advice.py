@@ -382,7 +382,8 @@ def _updates(d: Device, options, out) -> None:
 
 def _video(d: Device, options, out) -> None:
     by_key = {o.key: o for o in options}
-    nvidia = by_key.get(f"package:{catalog.NVIDIA.name}")
+    nvidia = by_key.get(f"package:{catalog.NVIDIA.name}") or next(
+        (o for o in options if o.recommended and o.title.startswith("nvidia-driver-")), None)
     if nvidia and nvidia.recommended and d.driver == "nouveau":
         out.append(Suggestion(f"nvidia:{d.ids}", IMPROVE, f"{d.name}: driver da NVIDIA disponível",
                               "O nouveau, aberto, costuma render menos em jogos e vídeo. O da NVIDIA é "

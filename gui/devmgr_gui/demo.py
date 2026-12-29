@@ -22,6 +22,7 @@ def _info(name: str, *versions: tuple[str, str], installed: str = "") -> PkgInfo
 
 
 class _Apt:
+    debian = True
     components = {"main", "contrib", "non-free", "non-free-firmware"}
     modalias: dict = {}
     nvidia: list = []

@@ -824,9 +824,9 @@
   "Ningún repositorio adicional"
  ],
  "Só os da distribuição estão em uso.": [
-    "Only the distribution's own are in use.",
-    "Solo están en uso los de la distribución."
-  ],
+  "Only the distribution's own are in use.",
+  "Solo están en uso los de la distribución."
+ ],
  "Driver em {} · v{}": [
   "Driver in {} · v{}",
   "Controlador en {} · v{}"
@@ -3042,5 +3042,29 @@
  "Fontes fora da distribuição. Elas podem instalar qualquer programa como administrador; adicione só as de confiança.": [
   "Sources outside the distribution. They can install any program as administrator; add only the ones you trust.",
   "Fuentes ajenas a la distribución. Pueden instalar cualquier programa como administrador; añada solo las de confianza."
+ ],
+ "Não consegui encontrar o endereço de {}. Confira a conexão com a internet e o DNS.": [
+  "Could not find the address of {}. Check the internet connection and DNS.",
+  "No pude encontrar la dirección de {}. Revise la conexión a internet y el DNS."
+ ],
+ "{} está apontando para {}, que não é um endereço público. Há uma linha para ele no /etc/hosts: remova-a ou corrija-a.": [
+  "{} points to {}, which is not a public address. There is a line for it in /etc/hosts: remove or fix it.",
+  "{} apunta a {}, que no es una dirección pública. Hay una línea para él en /etc/hosts: elimínela o corríjala."
+ ],
+ "{} está apontando para {}, que não é um endereço público. Confira o DNS da rede, o proxy ou a VPN.": [
+  "{} points to {}, which is not a public address. Check the network DNS, proxy or VPN.",
+  "{} apunta a {}, que no es una dirección pública. Revise el DNS de la red, el proxy o la VPN."
+ ],
+ "Indicado pelo ubuntu-drivers": [
+  "Suggested by ubuntu-drivers",
+  "Indicado por ubuntu-drivers"
+ ],
+ "Kernel do sistema": [
+  "System kernel",
+  "Kernel del sistema"
+ ],
+ "pacote da distribuição": [
+  "distribution package",
+  "paquete de la distribución"
  ]
 }

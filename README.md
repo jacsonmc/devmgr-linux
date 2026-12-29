@@ -9,7 +9,7 @@ enrollment and firmware flashing).
 
 ![Main window (demo mode)](telas/en/01-devices.png)
 
-> **Status:** version 0.6.1, early. Development testing was done in virtual machines and
+> **Status:** version 0.7.0, early. Development testing was done in virtual machines and
 > containers. The program changes drivers as root: keep a backup and use it at your own risk.
 
 ## Documentation
@@ -25,7 +25,7 @@ enrollment and firmware flashing).
 ## Install
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.6.1_all.deb ./build/devmgr_0.6.1_all.deb
+sudo apt install ./build/devmgr-helper_0.7.0_all.deb ./build/devmgr_0.7.0_all.deb
 ```
 
 Open **Device Manager** from the menu, or run `devmgr`. To explore the window with fictitious
@@ -76,8 +76,10 @@ The distribution is detected from `/etc/os-release`. On derivatives (Ubuntu, Min
 the application does not change system components or vendor repositories. Tested on virtual
 machines with Debian 13 and Ubuntu 26.04 (installed system) and with Linux Mint 27,
 Zorin OS 18.2 and Deepin 25 (live session; the installed system, immutable on Deepin, was not
-tested). No test used real hardware. The catalog of proprietary drivers uses Debian package
-names, so on Ubuntu derivatives use the distribution's own driver tool for those.
+tested). No test used real hardware. On Ubuntu derivatives, the proprietary drivers offered are
+the ones `ubuntu-drivers` suggests; the NVIDIA card in the tests is simulated and the driver was
+not installed. The test scripts are in [tests/vm](tests/vm); for an APT repository and other formats, see
+[docs/DISTRIBUICAO.md](docs/DISTRIBUICAO.md) (Portuguese).
 The Deepin 25.3 live ISO ships an `/etc/hosts` line that redirects `github.com` to an internal
 address; with it, updating and importing from GitHub do not work.
 libadwaita 1.5 or newer is required.

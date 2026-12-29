@@ -9,7 +9,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 
 ![Janela principal (modo de demonstração)](telas/01-dispositivos.png)
 
-> **Estado:** versão 0.6.1, inicial. Os testes de desenvolvimento foram feitos em máquina
+> **Estado:** versão 0.7.0, inicial. Os testes de desenvolvimento foram feitos em máquina
 > virtual e contêineres. O programa altera drivers como root: tenha backup e use por sua
 > conta e risco.
 
@@ -27,7 +27,7 @@ GitHub, GitLab e Codeberg. As alterações ficam em um histórico, de onde podem
 ## Instalar
 
 ```sh
-sudo apt install ./build/devmgr-helper_0.6.1_all.deb ./build/devmgr_0.6.1_all.deb
+sudo apt install ./build/devmgr-helper_0.7.0_all.deb ./build/devmgr_0.7.0_all.deb
 ```
 
 Abra **Gerenciador de Dispositivos** no menu, ou rode `devmgr`. Para conhecer a janela
@@ -79,9 +79,10 @@ A distribuição é detectada por `/etc/os-release`. Nas derivadas (Ubuntu, Mint
 aplicativo não altera componentes do sistema nem repositórios de fabricantes. Testado em
 máquinas virtuais com Debian 13 e Ubuntu 26.04 (sistema instalado) e com Linux Mint 27,
 Zorin OS 18.2 e Deepin 25 (sessão *live*; o sistema instalado, imutável no Deepin, não foi
-testado). Nenhum teste usou hardware real. O catálogo de drivers proprietários usa os nomes de
-pacotes do Debian; nas derivadas do Ubuntu, use para eles a ferramenta de drivers da própria
-distribuição.
+testado). Nenhum teste usou hardware real. Nas derivadas do Ubuntu, os drivers proprietários são
+os que o `ubuntu-drivers` indica; a placa NVIDIA dos testes é simulada e o driver não foi
+instalado. Os roteiros estão em [tests/vm](tests/vm); sobre repositório APT e outros formatos, veja
+[docs/DISTRIBUICAO.md](docs/DISTRIBUICAO.md).
 A ISO *live* do Deepin 25.3 traz no `/etc/hosts` uma linha que desvia `github.com` para um
 endereço interno; com ela, a atualização e a importação do GitHub não funcionam.
 Exige libadwaita 1.5 ou mais nova.

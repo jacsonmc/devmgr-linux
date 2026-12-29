@@ -10,6 +10,7 @@ from devmgr_core import vendor as vd
 
 from .aptinfo import AptInfo, PkgInfo
 from .hardware import Device
+from .ubuntudrivers import Driver
 
 # Classes PCI que funcionam sem um driver próprio (pontes, memória, sistema).
 PASSIVE = ("05", "06", "08", "0b", "11", "0c80", "ff")
@@ -91,7 +92,7 @@ def status(d: Device) -> tuple[str, str]:
 
 
 def _module_option(d: Device, module: str, info: dict, git: dict[str, dict],
-                   secure_boot: bool, mok: bool) -> Option:
+                   secure_boot: bool, mok: bool, debian: bool = True) -> Option:
     path = info.get("filename", [""])[0]
     version = info.get("version", [""])[0]
     external = "/updates/" in path or "/extra/" in path
@@ -103,7 +104,7 @@ def _module_option(d: Device, module: str, info: dict, git: dict[str, dict],
         else:
             source = "DKMS" + (f" · v{version}" if version else "")
     else:
-        source = "Kernel do Debian"
+        source = "Kernel do Debian" if debian else "Kernel do sistema"
     license_ = licenses.of_module(info.get("license", []))
     if module.startswith("nvidia") and license_[0] == licenses.OPEN:
         license_ = catalog.NVIDIA_OPEN.license
@@ -118,6 +119,8 @@ def _apt_versions(pkg: catalog.Package, apt: AptInfo) -> list[Version]:
     """Versões do Debian (estável, backports) para um pacote do catálogo."""
     info = apt.packages.get(pkg.name)
     missing = [c for c in pkg.components if c not in apt.components]
+    if not apt.debian and not (info and info.versions):
+        return []       # nas derivadas, só o que o repositório delas tem
     if not info or not info.versions:
         label = f"Debian 13 (ativa {', '.join(missing)})" if missing else "Debian 13"
         return [] if pkg.vendor in ("amd", "nvidia-open") else [Version(label, "", "", pkg.install, missing)]
@@ -215,7 +218,8 @@ def host(url: str) -> str:
 
 
 def build(d: Device, modinfo: dict, apt: AptInfo, git: dict[str, dict],
-          secure_boot: bool, mok: bool = False, running: str = "") -> list[Option]:
+          secure_boot: bool, mok: bool = False, running: str = "",
+          indicated: list[Driver] = ()) -> list[Option]:
     modules = list(d.candidates)
     if d.module and d.module not in modules:
         modules.insert(0, d.module)
@@ -229,7 +233,8 @@ def build(d: Device, modinfo: dict, apt: AptInfo, git: dict[str, dict],
             if path not in files or m == d.module:
                 files[path] = m
     modules = [m for m in modules if m not in modinfo or m in files.values()]
-    options = [_module_option(d, m, modinfo[m], git, secure_boot, mok) for m in modules if m in modinfo]
+    options = [_module_option(d, m, modinfo[m], git, secure_boot, mok, apt.debian)
+               for m in modules if m in modinfo]
     if d.driver and d.module not in modinfo and d.bus in ("pci", "usb"):
         options.insert(0, Option(f"builtin:{d.driver}", d.driver, "Embutido no kernel", "module",
                                  current=True, installed=True, license=(licenses.OPEN, "GPL")))
@@ -289,6 +294,11 @@ def build(d: Device, modinfo: dict, apt: AptInfo, git: dict[str, dict],
                                   versions=[Version(f"{upstream(x.version)} · {x.origin}", x.version,
                                                     x.release, [name])
                                             for x in apt.packages[name].versions]))
+    options += _indicated(d, indicated, apt, {x.key for x in options})
+    if any(x.current and x.kind == "package" and x.title.startswith("nvidia-") for x in options):
+        for x in options:
+            if x.kind == "module" and not x.current and not x.dkms:
+                x.remove, x.reboot = sorted(set(apt.nvidia)), True
     if current_pkg and current_pkg.reboot:
         # Sair do nvidia ou do wl exige remover o pacote, que bloqueia os demais.
         for o in options:
@@ -336,6 +346,37 @@ def build(d: Device, modinfo: dict, apt: AptInfo, git: dict[str, dict],
         if mods and not any(o.current for o in options):
             mods[0].recommended = True
     return options
+
+
+def _indicated(d: Device, drivers: list[Driver], apt: AptInfo, known: set[str]) -> list[Option]:
+    """Os pacotes que o ubuntu-drivers indica para este dispositivo."""
+    out = []
+    for drv in sorted(drivers, key=lambda x: (not x.recommended, x.package)):
+        key = f"package:{drv.package}"
+        info = apt.packages.get(drv.package)
+        if not info or key in known:
+            continue
+        installed = bool(info.installed)
+        # As variantes para servidor só confundem num computador de mesa.
+        if "-server" in drv.package and not (installed or drv.recommended):
+            continue
+        versions = [Version(f"{upstream(x.version)} · {x.origin}", x.version, x.release,
+                            [drv.package], active=x.version == info.installed)
+                    for x in info.versions]
+        if not versions:
+            continue
+        nvidia = drv.package.startswith("nvidia-driver-")
+        current = installed and (nvidia and d.driver == "nvidia"
+                                 or drv.package == "bcmwl-kernel-source" and d.driver == "wl")
+        license_ = (catalog.NVIDIA_OPEN.license if nvidia and drv.package.endswith("-open")
+                    else catalog.NVIDIA.license if nvidia
+                    else (licenses.OPEN if drv.free else licenses.CLOSED, "pacote da distribuição"))
+        out.append(Option(key, drv.package, "Indicado pelo ubuntu-drivers", "package",
+                          packages=[drv.package], installed=installed, current=current,
+                          recommended=drv.recommended, dkms=drv.package.endswith("-dkms"),
+                          reboot=True, pending=installed and not current,
+                          license=license_, versions=versions))
+    return out
 
 
 def upstream(version: str) -> str:

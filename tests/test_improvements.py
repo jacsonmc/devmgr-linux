@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 
@@ -157,3 +158,73 @@ def test_unreadable_package_record_does_not_break_apt():
             raise UnicodeDecodeError("utf-8", b"\xed", 0, 1, "invalid continuation byte")
 
     assert _modaliases(Version()) == ""
+
+
+def test_network_hint(tmp_path):
+    from devmgr_core import net
+
+    def answers(address):
+        return lambda host, *a, **k: [(2, 1, 6, "", (address, 443))]
+
+    hosts = tmp_path / "hosts"
+    hosts.write_text("127.0.0.1 localhost\n10.20.64.89 www.googleapis.com github.com # x\n")
+    url = "https://github.com/dono/repo"
+    text = net.hint(url, answers("10.20.64.89"), str(hosts))
+    assert "github.com está apontando para 10.20.64.89" in text and "/etc/hosts" in text
+    assert "VPN" in net.hint(url, answers("192.168.0.1"), str(tmp_path / "nada"))
+    assert net.hint(url, answers("140.82.112.3"), str(hosts)) == ""
+
+    def unknown(*a, **k):
+        raise socket.gaierror
+
+    assert "Não consegui encontrar o endereço de github.com" in net.hint(url, unknown, str(hosts))
+
+
+# Saída real no Linux Mint 27, com uma RTX 3060 simulada.
+UBUNTU_DRIVERS = """== /tmp/fake/devices/pci0000:00/0000:00:10.0 ==
+modalias : pci:v000010DEd00002504sv00001458sd00004096bc03sc00i00
+vendor   : NVIDIA Corporation
+model    : GA106 [GeForce RTX 3060 Lite Hash Rate]
+driver   : nvidia-driver-580 - distro non-free
+driver   : nvidia-driver-595-server - distro non-free
+driver   : nvidia-driver-620-open - distro non-free recommended
+driver   : xserver-xorg-video-nouveau - distro free builtin
+
+"""
+MODALIAS = "pci:v000010DEd00002504sv00001458sd00004096bc03sc00i00"
+
+
+def test_ubuntu_drivers_output():
+    from devmgr_gui import ubuntudrivers as ud
+
+    found = ud.parse(UBUNTU_DRIVERS)
+    assert [x.package for x in found[MODALIAS]] == [
+        "nvidia-driver-580", "nvidia-driver-595-server", "nvidia-driver-620-open"]
+    assert found[MODALIAS][-1].recommended and not found[MODALIAS][0].free
+    assert ud.detect(distro.Distro("debian", "Debian")) == {}
+
+
+def test_indicated_drivers_become_options():
+    from devmgr_gui import options as opt, ubuntudrivers as ud
+    from devmgr_gui.aptinfo import PkgInfo, PkgVersion
+    from devmgr_gui.hardware import Device
+
+    class Apt:
+        debian = False
+        components = {"contrib", "non-free", "non-free-firmware"}
+        modalias, mesa, nvidia, vendors = {}, [], [], {}
+        packages = {n: PkgInfo(n, "", "620.1-0ubuntu1", "restricted",
+                               [PkgVersion("620.1-0ubuntu1", "", "Ubuntu")])
+                    for n in ("nvidia-driver-580", "nvidia-driver-595-server",
+                              "nvidia-driver-620-open")}
+
+    d = Device("pci", "0000:00:10.0", "10de", "2504", "RTX 3060", "0x030000", "nouveau",
+               "nouveau", MODALIAS, "Vídeo")
+    built = opt.build(d, {}, Apt(), {}, False, indicated=ud.parse(UBUNTU_DRIVERS)[MODALIAS])
+    packages = [o for o in built if o.kind == "package"]
+    assert [o.title for o in packages] == ["nvidia-driver-620-open", "nvidia-driver-580"]
+    best = packages[0]
+    assert best.recommended and not best.installed and best.versions[0].packages == [best.title]
+    tips = []
+    advice._video(d, built, tips)
+    assert any("NVIDIA" in t.title for t in tips)

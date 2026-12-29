@@ -12,7 +12,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass, field
 
-from devmgr_core import licenses, validate as v
+from devmgr_core import licenses, net, validate as v
 
 from .hardware import Device, matching_devices, parse_modinfo, run
 
@@ -41,7 +41,7 @@ def list_refs(url: str) -> list[tuple[str, str]]:
     try:
         text = _run([*GIT, "ls-remote", "--symref", url, "HEAD", "refs/heads/*", "refs/tags/*"])
     except RuntimeError as e:
-        raise RuntimeError(f"Não consegui ler o repositório. {e}") from None
+        raise RuntimeError(f"Não consegui ler o repositório. {e}" + net.hint(url)) from None
     return parse_refs(text)
 
 
@@ -82,7 +82,10 @@ def fetch(url: str, commit: str, log=lambda _l: None) -> str:
     os.makedirs(dest)
     git = [*GIT, "-C", dest]
     _run([*git, "init", "-q"], log)
-    _run([*git, "fetch", "-q", "--depth", "1", "--no-tags", url, commit], log)
+    try:
+        _run([*git, "fetch", "-q", "--depth", "1", "--no-tags", url, commit], log)
+    except RuntimeError as e:
+        raise RuntimeError(f"{e}{net.hint(url)}") from None
     _run([*git, "checkout", "-q", "--detach", "FETCH_HEAD"], log)
     shutil.rmtree(os.path.join(dest, ".git"))
     return dest

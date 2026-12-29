@@ -103,6 +103,7 @@ def test_catalogo():
 
 
 class Apt:
+    debian = True
     vendors = {"nvidia": None, "amd": None}
     mesa: list = []
     components = {"main"}

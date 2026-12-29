@@ -16,6 +16,8 @@ import urllib.request
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+from . import net
+
 REPO = "jacsonmc/devmgr-linux"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
@@ -74,7 +76,7 @@ def get(url: str, limit: int = LIMIT, timeout: int = 30) -> bytes:
         with urllib.request.build_opener(_Redirect).open(request, timeout=timeout) as response:
             data = response.read(limit + 1)
     except OSError as e:
-        raise RuntimeError(f"Não consegui acessar o GitHub: {e}") from None
+        raise RuntimeError(f"Não consegui acessar o GitHub: {e}" + net.hint(url)) from None
     if len(data) > limit:
         raise RuntimeError("O arquivo de atualização é grande demais.")
     return data

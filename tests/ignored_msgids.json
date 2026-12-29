@@ -245,5 +245,7 @@
  "{} · NVIDIA",
  "{} · commit {}",
  "{} · kernel {}",
- "· Debian 13"
+ "· Debian 13",
+ "^driver\\s*: ([a-z0-9][a-z0-9+.\\-]+) - (.+)$",
+ "modalias :"
 ]

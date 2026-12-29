@@ -15,7 +15,7 @@ from gi.repository import GLib
 
 from devmgr_core import catalog, distro, health, licenses
 
-from . import advice, fwupd, watch
+from . import advice, fwupd, ubuntudrivers, watch
 from . import options as opt
 from .aptinfo import AptInfo, Plan, Source, simulate
 from .client import HelperClient
@@ -173,6 +173,8 @@ class Backend:
         modules = [m for d in s.devices for m in [*d.candidates, d.module] if m]
         s.modinfo = modinfo(modules)
         wanted = {*catalog.NAMES, "nvidia-kernel-dkms", "nvidia-kernel-open-dkms", "nvidia-open"}
+        indicated = ubuntudrivers.detect(distro.detect())
+        wanted |= {x.package for drivers in indicated.values() for x in drivers}
         apt = AptInfo(sorted(wanted), [d.modalias for d in s.devices if d.modalias])
         s.apt_error, s.backports, s.vendors = apt.error, apt.backports, apt.vendors
         s.secure_boot = secure_boot_active()
@@ -181,7 +183,8 @@ class Backend:
         git = _git_modules()
         for d in s.devices:
             s.options[d.address] = opt.build(d, s.modinfo, apt, git, s.secure_boot,
-                                             s.mok_enrolled, os.uname().release.split("+")[0])
+                                             s.mok_enrolled, os.uname().release.split("+")[0],
+                                             indicated.get(d.modalias, []))
         s.history = _json(f"{STATE}/history.json", [])
         s.dkms = _dkms_entries()
         s.sources = apt.sources() if not apt.error else []

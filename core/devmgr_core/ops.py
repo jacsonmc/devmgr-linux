@@ -16,7 +16,7 @@ import time
 import uuid
 from typing import Callable
 
-from . import __version__, diagnose, distro, health, update
+from . import __version__, diagnose, distro, health, net, update
 from . import validate as v
 from . import vendor as vd
 
@@ -954,7 +954,10 @@ def _fetch(url: str, commit: str, work: str, log: Log) -> None:
     git = ["git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
            "-c", "core.hooksPath=/dev/null", "-C", work]
     run([*git, "init", "-q"], log)
-    run([*git, "fetch", "-q", "--depth", "1", "--no-tags", url, commit], log)
+    try:
+        run([*git, "fetch", "-q", "--depth", "1", "--no-tags", url, commit], log)
+    except RuntimeError as e:
+        raise RuntimeError(f"{e}{net.hint(url)}") from None
     run([*git, "checkout", "-q", "--detach", "FETCH_HEAD"], log)
     head = run([*git, "rev-parse", "HEAD"], lambda _l: None).strip()
     if head != commit:

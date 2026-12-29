@@ -16,7 +16,7 @@ vazia e, dentro dela:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./devmgr-helper_0.6.1_all.deb ./devmgr_0.6.1_all.deb
+sudo apt install ./devmgr-helper_0.7.0_all.deb ./devmgr_0.7.0_all.deb
 ```
 
 O `SHA256SUMS` é assinado. Para conferir a autoria, baixe também o `SHA256SUMS.asc` e a
@@ -39,7 +39,7 @@ A impressão digital da chave é `1D23 5289 87BD 2350 2219  0FCB FD96 8482 F064 
 git clone https://github.com/jacsonmc/devmgr-linux.git
 cd devmgr-linux
 sh packaging/build-deb.sh
-sudo apt install ./build/devmgr-helper_0.6.1_all.deb ./build/devmgr_0.6.1_all.deb
+sudo apt install ./build/devmgr-helper_0.7.0_all.deb ./build/devmgr_0.7.0_all.deb
 ```
 
 ## Opcionais
